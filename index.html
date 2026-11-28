@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Мета-данные сайта TOOCHKA -->
   <title>Toochka — главное меню</title>
-  <meta name="description" content="TOOCHKA (toochka.fun) — инди-студия. Делаем понятные, лёгкие и честные игры и проекты без лишнего шума. Скоро в RuStore: Мей-Мей кликер." />
+  <meta name="description" content="TOOCHKA (toochka.fun) — творческий псевдоним и личные проекты. Делаем понятные, лёгкие и честные игры и проекты без лишнего шума. Скоро в RuStore: Мей-Мей кликер." />
   <meta name="theme-color" content="#050505" />
 
   <!-- Запасные пиксельные и основные моноширинные шрифты Google Fonts -->
@@ -22,7 +22,7 @@
       theme: {
         extend: {
           fontFamily: {
-            pixel: ['"MinecraftRus"', '"Silkscreen"', '"Press Start 2P"', 'monospace'],
+            pixel: ['"MinecraftRus"', '"Press Start 2P"', '"Silkscreen"', 'monospace'],
             silk: ['"MinecraftRus"', '"Silkscreen"', '"JetBrains Mono"', 'monospace'],
             mono: ['"JetBrains Mono"', '"IBM Plex Mono"', 'monospace'],
           },
@@ -39,7 +39,7 @@
     };
   </script>
 
-  <!-- Встроенные стили: @font-face, 0px углы, сетка, пунктиры, микроанимации и пиксельный прицел -->
+  <!-- Встроенные стили: @font-face, 0px углы, сетка, пунктиры, исправленный интервал шрифта и анимации -->
   <style>
     /* Локальный шрифт Minecraft Rus Regular (положи minecraft.ttf рядом с index.html в репозитории) */
     @font-face {
@@ -65,6 +65,12 @@
       color: #ffffff;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Компенсация высоких глифов Minecraft Rus Regular, чтобы строки никогда не слипались на ПК */
+    .font-pixel {
+      line-height: 1.75;
+      letter-spacing: 0.06em;
     }
 
     /* Ультралёгкая фоновая сетка 36px без нагрузки на GPU */
@@ -418,7 +424,7 @@
       pointer-events: auto;
     }
 
-    /* Глобальный фиксированный Canvas для пиксельных всплесков и ударных волн */
+    /* Глобальный фиксированный Canvas для пиксельных всплесков и ударных волн при клике */
     #globalClickCanvas {
       position: fixed;
       inset: 0;
@@ -427,53 +433,6 @@
       pointer-events: none;
       z-index: 60;
     }
-
-    /* Тонкий пиксельный прицел (crosshair) только для устройств с мышью */
-    #pixelReticle {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 24px;
-      height: 24px;
-      pointer-events: none;
-      z-index: 65;
-      opacity: 0;
-      transform: translate3d(-100px, -100px, 0);
-      transition: width 0.16s ease, height 0.16s ease, opacity 0.18s ease, filter 0.16s ease;
-      will-change: transform, width, height;
-    }
-    @media (pointer: fine) {
-      #pixelReticle {
-        display: block;
-      }
-    }
-    #pixelReticle.is-visible {
-      opacity: 0.58;
-    }
-    #pixelReticle.is-hovering {
-      width: 18px;
-      height: 18px;
-      opacity: 1;
-      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.65));
-    }
-    #pixelReticle.is-pressed {
-      width: 13px;
-      height: 13px;
-      opacity: 1;
-    }
-    .reticle-corner {
-      position: absolute;
-      width: 5px;
-      height: 5px;
-      border-color: #ffffff;
-      border-style: solid;
-      border-width: 0;
-    }
-    .reticle-tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
-    .reticle-tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
-    .reticle-bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-    .reticle-br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
 
     /* Минималистичный тёмный скроллбар */
     ::-webkit-scrollbar {
@@ -507,9 +466,6 @@
         transform: none !important;
         transition: none !important;
       }
-      #pixelReticle {
-        display: none !important;
-      }
     }
   </style>
 </head>
@@ -521,22 +477,14 @@
   <!-- Глобальный оверлей Canvas для пиксельных кликов и квадратных ударных волн -->
   <canvas id="globalClickCanvas" aria-hidden="true"></canvas>
 
-  <!-- Десктопный тонкий пиксельный прицел (crosshair) вокруг курсора -->
-  <div id="pixelReticle" aria-hidden="true">
-    <span class="reticle-corner reticle-tl"></span>
-    <span class="reticle-corner reticle-tr"></span>
-    <span class="reticle-corner reticle-bl"></span>
-    <span class="reticle-corner reticle-br"></span>
-  </div>
-
   <!-- ======================================================================= -->
-  <!-- 1. ЧИСТАЯ ШАПКА САЙТА (HEADER) — БЕЗ SFX                                -->
+  <!-- 1. ШАПКА САЙТА (HEADER)                                                 -->
   <!-- ======================================================================= -->
   <header class="sticky top-0 z-40 bg-[#050505]/95 backdrop-blur-sm border-b border-dashed border-[#262626]">
     <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
       <!-- Левая часть: логотип TOOCHKA (MinecraftRus) + мигающий пиксельный квадрат -->
       <a href="#hero" class="inline-flex items-center gap-2.5 group focus:outline-none py-2">
-        <span class="font-pixel text-base sm:text-lg tracking-wider text-white group-hover:text-[#cccccc] transition-colors">
+        <span class="font-pixel text-base sm:text-lg leading-[1.65] tracking-[0.06em] text-white group-hover:text-[#cccccc] transition-colors">
           TOOCHKA
         </span>
         <span class="inline-block w-2.5 h-2.5 bg-white blink-pixel" aria-hidden="true"></span>
@@ -571,7 +519,7 @@
     <!-- Верхняя панель меню -->
     <div class="max-w-6xl w-full mx-auto flex items-center justify-between border-b border-dashed border-[#262626] pb-5">
       <div class="inline-flex items-center gap-2.5">
-        <span class="font-pixel text-base sm:text-lg tracking-wider">TOOCHKA</span>
+        <span class="font-pixel text-base sm:text-lg leading-[1.65] tracking-[0.06em]">TOOCHKA</span>
         <span class="inline-block w-2.5 h-2.5 bg-white blink-pixel"></span>
       </div>
       <button
@@ -584,29 +532,29 @@
       </button>
     </div>
 
-    <!-- Ссылки на разделы сайта (шрифт MinecraftRus + scramble при открытии и наведении) -->
-    <nav class="max-w-6xl w-full mx-auto my-auto py-8 flex flex-col gap-5 sm:gap-7">
-      <a href="#hero" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit">
+    <!-- Ссылки на разделы сайта (увеличенный вертикальный интервал для MinecraftRus) -->
+    <nav class="max-w-6xl w-full mx-auto my-auto py-8 flex flex-col gap-6 sm:gap-8">
+      <a href="#hero" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit py-1">
         <span class="text-xs font-mono text-[#555555]">01</span>
-        <span data-menu-decode="ГЛАВНАЯ" class="font-pixel text-xl sm:text-3xl md:text-4xl text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">ГЛАВНАЯ</span>
+        <span data-menu-decode="ГЛАВНАЯ" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.65] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">ГЛАВНАЯ</span>
       </a>
-      <a href="#meimei-clicker" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit">
+      <a href="#meimei-clicker" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit py-1">
         <span class="text-xs font-mono text-[#555555]">02</span>
-        <span data-menu-decode="МЕЙ-МЕЙ КЛИКЕР" class="font-pixel text-xl sm:text-3xl md:text-4xl text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">МЕЙ-МЕЙ КЛИКЕР</span>
+        <span data-menu-decode="МЕЙ-МЕЙ КЛИКЕР" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.65] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">МЕЙ-МЕЙ КЛИКЕР</span>
       </a>
-      <a href="#about" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit">
+      <a href="#about" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit py-1">
         <span class="text-xs font-mono text-[#555555]">03</span>
-        <span data-menu-decode="О НАС" class="font-pixel text-xl sm:text-3xl md:text-4xl text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">О НАС</span>
+        <span data-menu-decode="О НАС" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.65] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">О НАС</span>
       </a>
-      <a href="#contacts" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit">
+      <a href="#contacts" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit py-1">
         <span class="text-xs font-mono text-[#555555]">04</span>
-        <span data-menu-decode="КОНТАКТЫ" class="font-pixel text-xl sm:text-3xl md:text-4xl text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">КОНТАКТЫ</span>
+        <span data-menu-decode="КОНТАКТЫ" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.65] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">КОНТАКТЫ</span>
       </a>
     </nav>
 
     <!-- Нижняя строка меню с прямыми ссылками -->
     <div class="max-w-6xl w-full mx-auto border-t border-dashed border-[#262626] pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#888888]">
-      <span class="tracking-[0.14em] uppercase">TOOCHKA.FUN // MONOCHROME INDIE LAB</span>
+      <span class="tracking-[0.14em] uppercase">TOOCHKA.FUN // MONOCHROME INDIE PROJECTS</span>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2.5">
         <a href="https://www.youtube.com/@toochka_0o0" target="_blank" rel="noopener noreferrer" class="hover:text-white underline underline-offset-4">YouTube (@toochka_0o0)</a>
         <a href="https://www.tiktok.com/@toochka_0o0" target="_blank" rel="noopener noreferrer" class="hover:text-white underline underline-offset-4">TikTok (@toochka_0o0)</a>
@@ -624,21 +572,21 @@
     <!-- ===================================================================== -->
     <section id="hero" class="py-12 sm:py-20 lg:py-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-        <!-- Левая колонка: бейдж, 3-строчный заголовок (MinecraftRus), описание, кнопка -->
+        <!-- Левая колонка: бейдж, 3-строчный заголовок с физическим отступом между строками, описание, кнопка -->
         <div class="lg:col-span-7 flex flex-col items-start">
-          <div class="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#888888] border border-[#262626] bg-[#0a0a0a] px-3 py-1.5 mb-6">
+          <div class="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#888888] border border-[#262626] bg-[#0a0a0a] px-3 py-1.5 mb-7">
             <span class="w-1.5 h-1.5 bg-white inline-block"></span>
-            <span>TOOCHKA.FUN // STUDIO</span>
+            <span>TOOCHKA.FUN // PROJECTS</span>
           </div>
 
-          <!-- Трёхстрочный пиксельный заголовок с ретро-декодированием при загрузке -->
+          <!-- Трёхстрочный пиксельный заголовок: flex-col + gap гарантируют отсутствие слипания на ПК -->
           <h1
             id="heroHeading"
-            class="font-pixel text-[26px] sm:text-4xl lg:text-[46px] leading-[1.34] tracking-wide uppercase text-white mb-6 cursor-default select-none"
+            class="font-pixel flex flex-col gap-3 sm:gap-4 lg:gap-6 text-[20px] sm:text-[28px] lg:text-[34px] leading-[1.6] tracking-[0.06em] uppercase text-white mb-7 cursor-default select-none"
           >
-            <span class="block" data-scramble="МЫ СОЗДАЁМ">МЫ СОЗДАЁМ</span>
-            <span class="block" data-scramble="ПОЛЕЗНЫЕ">ПОЛЕЗНЫЕ</span>
-            <span class="block" data-scramble="ВЕЩИ">ВЕЩИ</span>
+            <span class="block py-0.5" data-scramble="МЫ СОЗДАЁМ">МЫ СОЗДАЁМ</span>
+            <span class="block py-0.5" data-scramble="ПОЛЕЗНЫЕ">ПОЛЕЗНЫЕ</span>
+            <span class="block py-0.5" data-scramble="ВЕЩИ">ВЕЩИ</span>
           </h1>
 
           <!-- Подзаголовок в JetBrains Mono -->
@@ -660,7 +608,6 @@
         <div class="lg:col-span-5 w-full">
           <div
             id="heroCanvasWrap"
-            data-interactive
             class="relative w-full h-[300px] sm:h-[370px] lg:h-[410px] border border-[#1a1a1a] hover:border-[#333333] transition-colors bg-[#070707] overflow-hidden cursor-grab active:cursor-grabbing select-none"
           >
             <canvas id="heroCanvas" class="block w-full h-full"></canvas>
@@ -718,7 +665,6 @@
         <div class="w-full lg:w-[340px] xl:w-[360px] shrink-0 teaser-stage stagger-item" style="--stagger: 1;">
           <div
             id="meimeiTeaserCard"
-            data-interactive
             class="teaser-card relative aspect-square w-full border border-[#262626] bg-[#0a0a0a] overflow-hidden group select-none"
           >
             <!-- Встроенный SVG-тизер: снежный барс Мей-Мей в тенях + лапка + крупный белый знак "?" -->
@@ -867,7 +813,7 @@
             01 // ЕДИНСТВЕННАЯ ИГРА В RUSTORE
           </div>
 
-          <h2 class="font-pixel text-2xl sm:text-3xl leading-snug uppercase tracking-wider text-white">
+          <h2 class="font-pixel text-xl sm:text-2xl lg:text-[26px] leading-[1.65] uppercase tracking-[0.06em] text-white">
             МЕЙ-МЕЙ КЛИКЕР
           </h2>
           <div class="w-9 h-[2px] bg-white mt-3.5 mb-7"></div>
@@ -1011,7 +957,7 @@
 
         <!-- Правая колонка: заголовок (MinecraftRus), описание и ссылка на манифест -->
         <div class="lg:col-span-6 lg:pl-4 stagger-item" style="--stagger: 2;">
-          <h2 class="font-pixel text-2xl sm:text-3xl uppercase tracking-wider text-white">
+          <h2 class="font-pixel text-xl sm:text-2xl lg:text-[26px] leading-[1.65] uppercase tracking-[0.06em] text-white">
             ПОЧЕМУ И КАК?
           </h2>
           <div class="w-9 h-[2px] bg-white mt-3.5 mb-6"></div>
@@ -1047,7 +993,7 @@
           class="metric-cell stagger-item group flex flex-col items-center justify-center text-center py-8 px-4 border-b border-r border-[#1a1a1a] lg:border-b-0 lg:border-r-0"
           style="--stagger: 0;"
         >
-          <div class="flex items-center justify-center gap-3 h-10 sm:h-12 transition-transform duration-200 group-hover:-translate-y-0.5">
+          <div class="flex items-center justify-center gap-3 min-h-[44px] sm:min-h-[52px] transition-transform duration-200 group-hover:-translate-y-0.5">
             <svg class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <g transform="skewY(14)">
                 <rect x="18" y="2" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
@@ -1055,9 +1001,9 @@
                 <rect x="4" y="8" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
               </g>
             </svg>
-            <span class="font-pixel text-2xl sm:text-3xl text-white leading-none">1</span>
+            <span class="font-pixel text-2xl sm:text-3xl leading-[1.65] text-white">1</span>
           </div>
-          <span class="mt-3.5 text-xs text-[#888888] group-hover:text-white transition-colors">
+          <span class="mt-3 text-xs text-[#888888] group-hover:text-white transition-colors">
             игра в RuStore
           </span>
         </a>
@@ -1070,16 +1016,16 @@
           class="metric-cell stagger-item group flex flex-col items-center justify-center text-center py-8 px-4 border-b border-[#1a1a1a] lg:border-b-0"
           style="--stagger: 1;"
         >
-          <div class="flex items-center justify-center gap-2.5 h-10 sm:h-12 transition-transform duration-200 group-hover:-translate-y-0.5">
+          <div class="flex items-center justify-center gap-2.5 min-h-[44px] sm:min-h-[52px] transition-transform duration-200 group-hover:-translate-y-0.5">
             <svg class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <rect x="2" y="6" width="28" height="20" rx="5.5" fill="#ffffff" />
               <polygon points="13,11.5 13,20.5 21.5,16" fill="#050505" />
             </svg>
-            <span class="font-pixel text-lg sm:text-2xl tracking-normal text-white leading-none">
+            <span class="font-pixel text-base sm:text-xl leading-[1.65] text-white">
               YouTube
             </span>
           </div>
-          <span class="mt-3.5 text-xs text-[#888888] group-hover:text-white transition-colors">
+          <span class="mt-3 text-xs text-[#888888] group-hover:text-white transition-colors">
             @toochka_0o0
           </span>
         </a>
@@ -1092,7 +1038,7 @@
           class="metric-cell stagger-item group flex flex-col items-center justify-center text-center py-8 px-4 border-r border-[#1a1a1a] lg:border-r-0"
           style="--stagger: 2;"
         >
-          <div class="flex items-center justify-center gap-2.5 h-10 sm:h-12 transition-transform duration-200 group-hover:-translate-y-0.5">
+          <div class="flex items-center justify-center gap-2.5 min-h-[44px] sm:min-h-[52px] transition-transform duration-200 group-hover:-translate-y-0.5">
             <svg class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <!-- Правая тёмно-серая смещённая тень -->
               <path
@@ -1112,11 +1058,11 @@
                 fill="#ffffff"
               />
             </svg>
-            <span class="font-pixel text-lg sm:text-2xl tracking-normal text-white leading-none">
+            <span class="font-pixel text-base sm:text-xl leading-[1.65] text-white">
               TikTok
             </span>
           </div>
-          <span class="mt-3.5 text-xs text-[#888888] group-hover:text-white transition-colors">
+          <span class="mt-3 text-xs text-[#888888] group-hover:text-white transition-colors">
             @toochka_0o0
           </span>
         </a>
@@ -1128,16 +1074,16 @@
           class="metric-cell stagger-item group flex flex-col items-center justify-center text-center py-8 px-4 focus:outline-none"
           style="--stagger: 3;"
         >
-          <div class="flex items-center justify-center h-10 sm:h-12 transition-transform duration-200 group-hover:-translate-y-0.5">
+          <div class="flex items-center justify-center min-h-[44px] sm:min-h-[52px] transition-transform duration-200 group-hover:-translate-y-0.5">
             <span
               id="optCountMetric"
               data-count-target="95"
-              class="font-pixel text-2xl sm:text-3xl text-white leading-none transition-transform duration-200 group-hover:scale-105"
+              class="font-pixel text-2xl sm:text-3xl leading-[1.65] text-white transition-transform duration-200 group-hover:scale-105"
             >
               95%
             </span>
           </div>
-          <span class="mt-3.5 text-xs text-[#888888] group-hover:text-white transition-colors">
+          <span class="mt-3 text-xs text-[#888888] group-hover:text-white transition-colors">
             визуал и оптимизация
           </span>
         </button>
@@ -1150,12 +1096,12 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- 6. ФУТЕР (3-ЧАСТНАЯ НИЖНЯЯ СТРОКА В JETBRAINS MONO)                     -->
+  <!-- 6. ФУТЕР (3-ЧАСТНАЯ НИЖНЯЯ СТРОКА С КНОПКОЙ «ПРОЧЕЕ»)                   -->
   <!-- ======================================================================= -->
   <footer class="max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-10">
     <div class="flex flex-col md:flex-row items-center justify-between gap-5 text-[11px] uppercase tracking-[0.14em] text-[#888888]">
-      <!-- Левая часть -->
-      <div class="flex items-center gap-5">
+      <!-- Левая часть: ИГРА · О НАС · КОНТАКТЫ · ПРОЧЕЕ -->
+      <div class="flex flex-wrap items-center justify-center gap-5">
         <a href="#meimei-clicker" class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors">
           ИГРА
         </a>
@@ -1168,6 +1114,13 @@
           class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors uppercase"
         >
           КОНТАКТЫ
+        </button>
+        <button
+          type="button"
+          data-open-modal="miscModal"
+          class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors uppercase"
+        >
+          ПРОЧЕЕ
         </button>
       </div>
 
@@ -1234,7 +1187,7 @@
         <span>RUSTORE // ЕДИНСТВЕННАЯ ИГРА</span>
       </div>
 
-      <h3 id="gameModalTitle" class="font-pixel text-xl sm:text-2xl uppercase tracking-wider text-white">
+      <h3 id="gameModalTitle" class="font-pixel text-lg sm:text-xl leading-[1.65] uppercase tracking-[0.06em] text-white">
         МЕЙ-МЕЙ КЛИКЕР
       </h3>
       <div class="w-8 h-[2px] bg-white mt-3 mb-5"></div>
@@ -1314,7 +1267,7 @@
         TOOCHKA // ПРИНЦИПЫ И СТЕК
       </div>
 
-      <h3 id="manifestoTitle" class="font-pixel text-xl sm:text-2xl uppercase tracking-wider text-white">
+      <h3 id="manifestoTitle" class="font-pixel text-lg sm:text-xl leading-[1.65] uppercase tracking-[0.06em] text-white">
         МАНИФЕСТ
       </h3>
       <div class="w-8 h-[2px] bg-white mt-3 mb-5"></div>
@@ -1326,7 +1279,7 @@
         </div>
         <div class="border border-[#262626] bg-[#050505] p-3.5">
           <p class="text-white font-semibold uppercase text-xs mb-1">02. ВИЗУАЛ И ОПТИМИЗАЦИЯ — 95%</p>
-          <p class="text-xs text-[#888888]">Чистая графика, минимальный вес и плавная работа даже на бюджетных смартфонах без разряда батареи.</p>
+          <p class="text-xs text-[#888888]">Никакого лишнего кода и тяжёлых эффектов: проекты весят мало, мгновенно открываются и не нагружают устройство.</p>
         </div>
         <div class="border border-[#262626] bg-[#050505] p-3.5">
           <p class="text-white font-semibold uppercase text-xs mb-1">03. ОФЛАЙН-СВОБОДА</p>
@@ -1370,7 +1323,7 @@
         TOOCHKA // DIRECT CONTACT
       </div>
 
-      <h3 id="contactModalTitle" class="font-pixel text-xl sm:text-2xl uppercase tracking-wider text-white">
+      <h3 id="contactModalTitle" class="font-pixel text-lg sm:text-xl leading-[1.65] uppercase tracking-[0.06em] text-white">
         КОНТАКТЫ
       </h3>
       <div class="w-8 h-[2px] bg-white mt-3 mb-5"></div>
@@ -1416,6 +1369,56 @@
         >
           TikTok <span class="arrow-kick">↗</span>
         </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО 4: ПРОЧЕЕ (TOOCHKA — ВЫДУМАННЫЙ ПСЕВДОНИМ)               -->
+  <!-- ======================================================================= -->
+  <div
+    id="miscModal"
+    class="overlay-shell fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="miscModalTitle"
+  >
+    <div class="modal-panel w-full max-w-md border border-white bg-[#0a0a0a] p-6 sm:p-8 relative shadow-[0_0_40px_rgba(255,255,255,0.08)]">
+      <button
+        type="button"
+        data-close-modal
+        aria-label="Закрыть окно"
+        class="absolute top-4 right-4 w-9 h-9 border border-[#262626] hover:border-white text-[#888888] hover:text-white active:translate-y-[1px] text-lg flex items-center justify-center transition-all"
+      >
+        ×
+      </button>
+
+      <div class="text-[10px] uppercase tracking-[0.2em] text-[#888888] mb-3">
+        TOOCHKA // ИНФО
+      </div>
+
+      <h3 id="miscModalTitle" class="font-pixel text-lg sm:text-xl leading-[1.65] uppercase tracking-[0.06em] text-white">
+        ПРОЧЕЕ
+      </h3>
+      <div class="w-8 h-[2px] bg-white mt-3 mb-5"></div>
+
+      <div class="border border-[#262626] bg-[#050505] p-4 space-y-3 text-xs sm:text-sm text-[#cccccc] leading-relaxed">
+        <p>
+          <span class="text-white font-semibold">«Toochka»</span> — это не студия и не компания, а просто выдуманный псевдоним.
+        </p>
+        <p class="text-[#888888] text-xs leading-relaxed">
+          Под этим именем выходят инди-игры, ролики и разные полезные проекты.
+        </p>
+      </div>
+
+      <div class="mt-6 flex justify-end">
+        <button
+          type="button"
+          data-close-modal
+          class="btn-ghost px-5 py-2.5 text-xs uppercase tracking-[0.16em]"
+        >
+          <span>ЗАКРЫТЬ</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1503,7 +1506,7 @@
       }
 
       /* =====================================================================
-         1. ГЛОБАЛЬНЫЙ ЭФФЕКТ ПИКСЕЛЬНОГО КЛИКА + ДЕСКТОПНЫЙ ПРИЦЕЛ (CROSSHAIR)
+         1. ГЛОБАЛЬНЫЙ ЭФФЕКТ ПИКСЕЛЬНОГО КЛИКА (ОБЫЧНЫЙ СИСТЕМНЫЙ КУРСОР)
             Останавливает requestAnimationFrame при простое (0% нагрузки в покое)
          ===================================================================== */
       function initGlobalClickEffects() {
@@ -1612,7 +1615,7 @@
           }
           ctx.globalAlpha = 1;
 
-          // Засыпаем, когда все частицы исчезли
+          // Засыпаем, когда все частицы и волны исчезли
           if (particles.length > 0 || ripples.length > 0) {
             rafId = requestAnimationFrame(render);
           } else {
@@ -1626,45 +1629,6 @@
 
         resize();
         window.addEventListener('resize', resize);
-
-        // Тонкий пиксельный прицел (crosshair) только на устройствах с мышью
-        const reticle = document.getElementById('pixelReticle');
-        const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-        if (reticle && isFinePointer) {
-          let mx = -100, my = -100;
-          let rx = -100, ry = -100;
-          let reticleActive = false;
-
-          function updateReticle() {
-            rx += (mx - rx) * 0.32;
-            ry += (my - ry) * 0.32;
-            const halfW = reticle.offsetWidth / 2;
-            const halfH = reticle.offsetHeight / 2;
-            reticle.style.transform = `translate3d(${(rx - halfW).toFixed(1)}px, ${(ry - halfH).toFixed(1)}px, 0)`;
-
-            if (Math.abs(mx - rx) > 0.25 || Math.abs(my - ry) > 0.25) {
-              requestAnimationFrame(updateReticle);
-            } else {
-              reticleActive = false;
-            }
-          }
-
-          document.addEventListener('mousemove', (e) => {
-            mx = e.clientX;
-            my = e.clientY;
-            reticle.classList.add('is-visible');
-            const isInteractive = !!(e.target && e.target.closest('a, button, [data-interactive]'));
-            reticle.classList.toggle('is-hovering', isInteractive);
-            if (!reticleActive) {
-              reticleActive = true;
-              requestAnimationFrame(updateReticle);
-            }
-          }, { passive: true });
-
-          document.addEventListener('mousedown', () => reticle.classList.add('is-pressed'));
-          document.addEventListener('mouseup', () => reticle.classList.remove('is-pressed'));
-          document.addEventListener('mouseleave', () => reticle.classList.remove('is-visible'));
-        }
       }
 
       /* =====================================================================
@@ -1836,7 +1800,7 @@
         {
           code: '06/08',
           label: 'Оптимизация',
-          desc: '95% внимания уделяем лёгкости, быстрому старту и плавной работе.',
+          desc: 'Лёгкий вес, быстрый запуск и стабильные кадры без зависаний — всё работает плавно даже на слабых телефонах.',
           svg: `
             <svg class="pixel-crisp w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 16 16" fill="none">
               <rect x="7" y="1" width="2" height="2" fill="#ffffff" />
@@ -1880,7 +1844,7 @@
         {
           code: '08/08',
           label: 'Космический кот',
-          desc: 'Спокойный талисман студии TOOCHKA среди бесконечного пиксельного космоса.',
+          desc: 'Спокойный талисман TOOCHKA среди бесконечного пиксельного космоса.',
           svg: `
             <svg class="pixel-crisp w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 16 16" fill="none">
               <rect x="2" y="2" width="1" height="1" fill="#777777" />
@@ -2419,7 +2383,6 @@
 
       /* =====================================================================
          6. АККУРАТНЫЙ 3D-НАКЛОН ОБЛОЖКИ «МЕЙ-МЕЙ КЛИКЕР» НА ДЕСКТОПЕ
-            (без мини-игры, счётчика и +1)
          ===================================================================== */
       function initTeaserCardTilt() {
         const card = document.getElementById('meimeiTeaserCard');
@@ -2522,7 +2485,7 @@
       }
 
       /* =====================================================================
-         8. УПРАВЛЕНИЕ ПОЛНОЭКРАННЫМ МЕНЮ И МОДАЛЬНЫМИ ОКНАМИ
+         8. УПРАВЛЕНИЕ ПОЛНОЭКРАННЫМ МЕНЮ И ВСЕМИ МОДАЛЬНЫМИ ОКНАМИ
             + Декодирование ссылок меню при открытии и наведении
             + Анимация 0% -> 95% в gameModal
          ===================================================================== */
@@ -2530,7 +2493,7 @@
         const menuOverlay = document.getElementById('menuOverlay');
         const menuOpenBtn = document.getElementById('menuOpenBtn');
         const menuCloseBtn = document.getElementById('menuCloseBtn');
-        const modals = document.querySelectorAll('#gameModal, #manifestoModal, #contactModal');
+        const modals = document.querySelectorAll('#gameModal, #manifestoModal, #contactModal, #miscModal');
         const modalFill = document.getElementById('modalProgressFill');
         const modalValue = document.getElementById('modalProgressValue');
         let progressRaf = null;
