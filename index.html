@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Мета-данные сайта TOOCHKA -->
   <title>Toochka — главное меню</title>
-  <meta name="description" content="TOOCHKA (toochka.fun) — творческий псевдоним и личные проекты. Делаем понятные, лёгкие и честные игры и проекты без лишнего шума. Скоро в RuStore: Мей-Мей кликер." />
+  <meta name="description" content="TOOCHKA (toochka.fun) — творческий псевдоним и личные проекты. Делаем понятные, лёгкие и честные игры и проекты без лишнего шума. Вышла в RuStore: Мей-Мей кликер." />
   <meta name="theme-color" content="#050505" />
 
   <!-- Запасные пиксельные и основные моноширинные шрифты Google Fonts -->
@@ -39,7 +39,7 @@
     };
   </script>
 
-  <!-- Встроенные стили: @font-face, 0px углы, сетка, пунктиры, исправленный интервал шрифта и анимации -->
+  <!-- Встроенные стили: @font-face, 0px углы, сетка, пунктиры, 3D-переворот обложки, QR-сканер и анимации -->
   <style>
     /* Локальный шрифт Minecraft Rus Regular (положи minecraft.ttf рядом с index.html в репозитории) */
     @font-face {
@@ -149,6 +149,21 @@
       animation: blinkDot 1.05s steps(1, end) infinite;
     }
 
+    /* Пульсирующая белая пиксельная точка статуса релиза */
+    @keyframes releasePulse {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75);
+      }
+      50% {
+        opacity: 0.45;
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, 0);
+      }
+    }
+    .pulse-pixel {
+      animation: releasePulse 1.6s ease-in-out infinite;
+    }
+
     /* Плавное появление секций и каскад дочерних блоков при скролле */
     .reveal {
       opacity: 0;
@@ -193,7 +208,14 @@
       animation: pixelGlitch 0.28s steps(2, end);
     }
 
-    /* Кнопки с монохромной шторкой, мягким нажатием и отскоком стрелки ↗ */
+    /* Сканирующий диагональный блик (shine sweep) для кнопок и карточек */
+    @keyframes shineSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+      25% { opacity: 0.7; }
+      100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+    }
+
+    /* Кнопки с монохромной шторкой, бликом, мягким нажатием и отскоком стрелки ↗ */
     .btn-ghost,
     .btn-solid {
       position: relative;
@@ -231,15 +253,35 @@
       background-color: #050505;
     }
 
+    /* Тонкий монохромный блик поверх шторки при наведении */
+    .btn-ghost::after,
+    .btn-solid::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 42%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      transform: translateX(-140%) skewX(-22deg);
+      opacity: 0;
+    }
+    .btn-ghost:hover::after,
+    .btn-solid:hover::after {
+      animation: shineSweep 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .btn-ghost > *,
     .btn-solid > * {
       position: relative;
-      z-index: 2;
+      z-index: 3;
     }
 
     .btn-ghost:hover {
       color: #050505;
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.22);
     }
     .btn-ghost:hover::before {
       transform: scaleX(1);
@@ -247,7 +289,7 @@
 
     .btn-solid:hover {
       color: #ffffff;
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.22);
     }
     .btn-solid:hover::before {
       transform: scaleX(1);
@@ -265,24 +307,163 @@
     }
     .btn-ghost:hover .arrow-kick,
     .btn-solid:hover .arrow-kick,
-    .group:hover .arrow-kick {
+    .group:hover .arrow-kick,
+    .release-banner:hover .arrow-kick {
       transform: translate(3px, -3px);
     }
 
-    /* Чистая обложка-тизер «Мей-Мей кликер» с плавным 3D-наклоном на десктопе */
-    .teaser-stage {
-      perspective: 900px;
+    /* Кликабельная плашка-анонс релиза в Hero */
+    .release-banner {
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.22s ease, transform 0.1s ease;
     }
-    .teaser-card {
+    .release-banner::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+      transform: translateX(-150%) skewX(-20deg);
+    }
+    .release-banner:hover {
+      border-color: #ffffff;
+      background-color: #0e0e0e;
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.14);
+    }
+    .release-banner:hover::after {
+      animation: shineSweep 0.75s ease;
+    }
+    .release-banner:active {
+      transform: translateY(1px);
+    }
+
+    /* 3D-сцена для обложки игры + переворот в QR-код + 3D-наклон за мышкой */
+    .teaser-stage {
+      perspective: 1100px;
+    }
+    .teaser-tilt-shell {
       transform-style: preserve-3d;
       will-change: transform;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.2s ease,
-                  box-shadow 0.25s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .teaser-card:hover {
+    .teaser-flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .teaser-flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .teaser-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      border: 1px solid #262626;
+      background-color: #0a0a0a;
+      transition: border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+    .teaser-tilt-shell:hover .teaser-face {
       border-color: #777777;
-      box-shadow: 0 0 28px rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+    }
+    .teaser-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Сканирующий блик на лицевой стороне обложки при наведении */
+    .teaser-shine {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+    .teaser-shine::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+      transform: translateX(-160%) skewX(-22deg);
+    }
+    .teaser-face-front:hover .teaser-shine::after {
+      animation: shineSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Переключатель вкладок [ ОБЛОЖКА ] / [ QR-КОД ] под карточкой */
+    .cover-tab-btn {
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .cover-tab-btn.is-active {
+      background-color: #ffffff;
+      color: #050505;
+      font-weight: 700;
+    }
+    .cover-tab-btn:not(.is-active) {
+      background-color: #0a0a0a;
+      color: #888888;
+    }
+    .cover-tab-btn:not(.is-active):hover {
+      color: #ffffff;
+      background-color: #0e0e0e;
+    }
+
+    /* Анимация лазерного луча QR-сканера */
+    @keyframes qrLaserScan {
+      0% { top: 6%; opacity: 0.45; }
+      15% { opacity: 1; }
+      50% { top: 90%; opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 6%; opacity: 0.45; }
+    }
+    .qr-laser-line {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      height: 2px;
+      background-color: #050505;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.6), 0 0 12px rgba(255, 255, 255, 0.9);
+      pointer-events: none;
+      z-index: 20;
+      animation: qrLaserScan 2.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+    .qr-laser-line::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -10px;
+      height: 22px;
+      background: linear-gradient(to bottom, transparent, rgba(5, 5, 5, 0.18), transparent);
+    }
+
+    /* Анимированные угловые скобки видоискателя QR-сканера */
+    @keyframes bracketPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.96); }
+    }
+    .qr-viewfinder-bracket {
+      animation: bracketPulse 2.1s ease-in-out infinite;
+    }
+
+    /* 3D-сцена для QR-блока внутри модального окна */
+    .qr-modal-stage {
+      perspective: 900px;
+    }
+    .qr-modal-tilt {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Плитки в сетке 4×2 раздела «ПОЧЕМУ И КАК?» */
@@ -424,7 +605,7 @@
       pointer-events: auto;
     }
 
-    /* Глобальный фиксированный Canvas для пиксельных всплесков и ударных волн при клике */
+    /* Глобальный фиксированный Canvas для пиксельных всплесков, ударных волн и праздничного салюта */
     #globalClickCanvas {
       position: fixed;
       inset: 0;
@@ -451,6 +632,9 @@
     /* Учёт системной настройки снижения анимаций */
     @media (prefers-reduced-motion: reduce) {
       .blink-pixel,
+      .pulse-pixel,
+      .qr-laser-line,
+      .qr-viewfinder-bracket,
       .hero-glitch-active,
       .pixel-tile.is-bouncing,
       .pixel-tile.is-scanning::after {
@@ -474,7 +658,7 @@
   <!-- 2px белая полоса прогресса прокрутки по самому верхнему краю экрана -->
   <div id="scrollProgressBar" aria-hidden="true"></div>
 
-  <!-- Глобальный оверлей Canvas для пиксельных кликов и квадратных ударных волн -->
+  <!-- Глобальный оверлей Canvas для пиксельных кликов, ударных волн и праздничного салюта -->
   <canvas id="globalClickCanvas" aria-hidden="true"></canvas>
 
   <!-- ======================================================================= -->
@@ -484,7 +668,7 @@
     <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
       <!-- Левая часть: логотип TOOCHKA (MinecraftRus) + мигающий пиксельный квадрат -->
       <a href="#hero" class="inline-flex items-center gap-2.5 group focus:outline-none py-2">
-        <span class="font-pixel text-base sm:text-lg leading-[1.65] tracking-[0.06em] text-white group-hover:text-[#cccccc] transition-colors">
+        <span class="font-pixel text-base sm:text-lg leading-[1.75] tracking-[0.06em] text-white group-hover:text-[#cccccc] transition-colors">
           TOOCHKA
         </span>
         <span class="inline-block w-2.5 h-2.5 bg-white blink-pixel" aria-hidden="true"></span>
@@ -519,7 +703,7 @@
     <!-- Верхняя панель меню -->
     <div class="max-w-6xl w-full mx-auto flex items-center justify-between border-b border-dashed border-[#262626] pb-5">
       <div class="inline-flex items-center gap-2.5">
-        <span class="font-pixel text-base sm:text-lg leading-[1.65] tracking-[0.06em]">TOOCHKA</span>
+        <span class="font-pixel text-base sm:text-lg leading-[1.75] tracking-[0.06em]">TOOCHKA</span>
         <span class="inline-block w-2.5 h-2.5 bg-white blink-pixel"></span>
       </div>
       <button
@@ -536,19 +720,19 @@
     <nav class="max-w-6xl w-full mx-auto my-auto py-8 flex flex-col gap-6 sm:gap-8">
       <a href="#hero" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit py-1">
         <span class="text-xs font-mono text-[#555555]">01</span>
-        <span data-menu-decode="ГЛАВНАЯ" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.65] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">ГЛАВНАЯ</span>
+        <span data-menu-decode="ГЛАВНАЯ" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.75] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">ГЛАВНАЯ</span>
       </a>
       <a href="#meimei-clicker" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit py-1">
         <span class="text-xs font-mono text-[#555555]">02</span>
-        <span data-menu-decode="МЕЙ-МЕЙ КЛИКЕР" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.65] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">МЕЙ-МЕЙ КЛИКЕР</span>
+        <span data-menu-decode="МЕЙ-МЕЙ КЛИКЕР" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.75] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">МЕЙ-МЕЙ КЛИКЕР</span>
       </a>
       <a href="#about" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit py-1">
         <span class="text-xs font-mono text-[#555555]">03</span>
-        <span data-menu-decode="О НАС" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.65] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">О НАС</span>
+        <span data-menu-decode="О НАС" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.75] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">О НАС</span>
       </a>
       <a href="#contacts" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit py-1">
         <span class="text-xs font-mono text-[#555555]">04</span>
-        <span data-menu-decode="КОНТАКТЫ" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.65] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">КОНТАКТЫ</span>
+        <span data-menu-decode="КОНТАКТЫ" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.75] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">КОНТАКТЫ</span>
       </a>
     </nav>
 
@@ -556,9 +740,9 @@
     <div class="max-w-6xl w-full mx-auto border-t border-dashed border-[#262626] pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#888888]">
       <span class="tracking-[0.14em] uppercase">TOOCHKA.FUN // MONOCHROME INDIE PROJECTS</span>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+        <a href="https://www.rustore.ru/catalog/app/com.meimei.clicker" target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#cccccc] underline underline-offset-4">RuStore (Мей-Мей кликер)</a>
         <a href="https://www.youtube.com/@toochka_0o0" target="_blank" rel="noopener noreferrer" class="hover:text-white underline underline-offset-4">YouTube (@toochka_0o0)</a>
         <a href="https://www.tiktok.com/@toochka_0o0" target="_blank" rel="noopener noreferrer" class="hover:text-white underline underline-offset-4">TikTok (@toochka_0o0)</a>
-        <button type="button" data-open-modal="gameModal" class="menu-action-close hover:text-white underline underline-offset-4">RuStore</button>
         <button type="button" data-copy-email class="hover:text-white underline underline-offset-4">support@toochka.fun</button>
       </div>
     </div>
@@ -572,17 +756,23 @@
     <!-- ===================================================================== -->
     <section id="hero" class="py-12 sm:py-20 lg:py-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-        <!-- Левая колонка: бейдж, 3-строчный заголовок с физическим отступом между строками, описание, кнопка -->
+        <!-- Левая колонка: плашка-анонс релиза, 3-строчный заголовок с отступами, описание и 2 кнопки -->
         <div class="lg:col-span-7 flex flex-col items-start">
-          <div class="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#888888] border border-[#262626] bg-[#0a0a0a] px-3 py-1.5 mb-7">
-            <span class="w-1.5 h-1.5 bg-white inline-block"></span>
-            <span>TOOCHKA.FUN // PROJECTS</span>
-          </div>
+          <!-- Кликабельная плашка-анонс релиза с пульсирующей белой пиксельной точкой -->
+          <a
+            href="#meimei-clicker"
+            data-celebrate-burst
+            class="release-banner inline-flex items-center gap-2.5 text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-white border border-[#3a3a3a] bg-[#0a0a0a] px-3.5 py-2 mb-7 max-w-full"
+          >
+            <span class="w-2 h-2 bg-white inline-block shrink-0 pulse-pixel" aria-hidden="true"></span>
+            <span class="leading-snug">9 ДНЕЙ МОДЕРАЦИИ — МЕЙ-МЕЙ КЛИКЕР ВЫШЛА В RUSTORE</span>
+            <span class="arrow-kick shrink-0 text-[#cccccc]" aria-hidden="true">↗</span>
+          </a>
 
-          <!-- Трёхстрочный пиксельный заголовок: flex-col + gap гарантируют отсутствие слипания на ПК -->
+          <!-- Трёхстрочный пиксельный заголовок: flex-col + gap гарантируют отсутствие слипания кириллицы на ПК -->
           <h1
             id="heroHeading"
-            class="font-pixel flex flex-col gap-3 sm:gap-4 lg:gap-6 text-[20px] sm:text-[28px] lg:text-[34px] leading-[1.6] tracking-[0.06em] uppercase text-white mb-7 cursor-default select-none"
+            class="font-pixel flex flex-col gap-3 sm:gap-4 lg:gap-6 text-[20px] sm:text-[28px] lg:text-[34px] leading-[1.75] tracking-[0.06em] uppercase text-white mb-7 cursor-default select-none"
           >
             <span class="block py-0.5" data-scramble="МЫ СОЗДАЁМ">МЫ СОЗДАЁМ</span>
             <span class="block py-0.5" data-scramble="ПОЛЕЗНЫЕ">ПОЛЕЗНЫЕ</span>
@@ -594,14 +784,27 @@
             Делаем понятные, лёгкие и честные игры и проекты без лишнего шума.
           </p>
 
-          <!-- Прямоугольная ghost-кнопка с белой рамкой 1px и монохромной шторкой -->
-          <a
-            href="#meimei-clicker"
-            class="btn-ghost inline-flex items-center justify-center gap-3.5 px-6 py-3.5 text-xs uppercase tracking-[0.18em] w-full sm:w-auto"
-          >
-            <span>СМОТРЕТЬ ПРОЕКТ</span>
-            <span class="arrow-kick" aria-hidden="true">↗</span>
-          </a>
+          <!-- Ряд кнопок: СМОТРЕТЬ ПРОЕКТ + СКАЧАТЬ В RUSTORE -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
+            <a
+              href="https://www.rustore.ru/catalog/app/com.meimei.clicker"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-celebrate-burst
+              class="btn-solid inline-flex items-center justify-center gap-3 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em]"
+            >
+              <span>СКАЧАТЬ В RUSTORE</span>
+              <span class="arrow-kick" aria-hidden="true">↗</span>
+            </a>
+
+            <a
+              href="#meimei-clicker"
+              class="btn-ghost inline-flex items-center justify-center gap-3 px-6 py-3.5 text-xs uppercase tracking-[0.16em]"
+            >
+              <span>СМОТРЕТЬ ПРОЕКТ</span>
+              <span class="arrow-kick" aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
 
         <!-- Правая колонка: оптимизированная 3D wireframe сцена на HTML5 Canvas -->
@@ -637,7 +840,7 @@
     <div class="dashed-divider"></div>
 
     <!-- ===================================================================== -->
-    <!-- 3. СЕКЦИЯ ИГРЫ «МЕЙ-МЕЙ КЛИКЕР» (ЧИСТАЯ ОБЛОЖКА-ТИЗЕР, БЕЗ МИНИ-ИГРЫ) -->
+    <!-- 3. СЕКЦИЯ ИГРЫ «МЕЙ-МЕЙ КЛИКЕР» (РЕЛИЗ В RUSTORE + 3D-ПЕРЕВОРОТ В QR) -->
     <!-- ===================================================================== -->
     <section id="meimei-clicker" class="relative py-16 sm:py-24 reveal overflow-hidden">
       <!-- Декоративный полупрозрачный контур лапки барса справа на xl-экранах -->
@@ -654,172 +857,280 @@
       </div>
 
       <div class="relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center gap-8 lg:gap-10">
-        <!-- Левый край: вертикальная подпись «СКОРО НА RUSTORE» -->
+        <!-- Левый край: вертикальная подпись «ВЫШЛА В RUSTORE» -->
         <div class="lg:w-8 shrink-0 flex items-center lg:justify-center stagger-item" style="--stagger: 0;">
-          <span class="vertical-label text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#666666] select-none">
-            СКОРО НА RUSTORE
+          <span class="vertical-label text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#888888] select-none">
+            ВЫШЛА В RUSTORE
           </span>
         </div>
 
-        <!-- Левая медиа-карточка: чистая обложка-тизер с 3D-наклоном и лёгким увеличением -->
+        <!-- Левая медиа-карточка: 3D-переворачиваемая обложка [ ОБЛОЖКА ] / [ QR-КОД ] -->
         <div class="w-full lg:w-[340px] xl:w-[360px] shrink-0 teaser-stage stagger-item" style="--stagger: 1;">
-          <div
-            id="meimeiTeaserCard"
-            class="teaser-card relative aspect-square w-full border border-[#262626] bg-[#0a0a0a] overflow-hidden group select-none"
-          >
-            <!-- Встроенный SVG-тизер: снежный барс Мей-Мей в тенях + лапка + крупный белый знак "?" -->
-            <svg
-              class="absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-              viewBox="0 0 400 400"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              role="img"
-              aria-label="Тизер игры Мей-Мей кликер — снежный барс со знаком вопроса"
-            >
-              <defs>
-                <radialGradient id="cubGlow" cx="50%" cy="46%" r="58%">
-                  <stop offset="0%" stop-color="#3c3c3c" />
-                  <stop offset="48%" stop-color="#191919" />
-                  <stop offset="100%" stop-color="#060606" />
-                </radialGradient>
-                <radialGradient id="furGrad" cx="50%" cy="38%" r="55%">
-                  <stop offset="0%" stop-color="#6e6e6e" />
-                  <stop offset="60%" stop-color="#2e2e2e" />
-                  <stop offset="100%" stop-color="#111111" />
-                </radialGradient>
-                <radialGradient id="pawGrad" cx="50%" cy="35%" r="60%">
-                  <stop offset="0%" stop-color="#5a5a5a" />
-                  <stop offset="100%" stop-color="#161616" />
-                </radialGradient>
-                <filter id="furTexture" x="-10%" y="-10%" width="120%" height="120%">
-                  <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" result="noise" />
-                  <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise" />
-                  <feBlend mode="soft-light" in="SourceGraphic" in2="grayNoise" />
-                </filter>
-              </defs>
+          <!-- Оболочка для плавного 3D-наклона за мышью -->
+          <div id="meimeiTiltShell" class="teaser-tilt-shell aspect-square w-full select-none">
+            <!-- Внутренняя 3D-карточка для переворота по оси Y -->
+            <div id="meimeiFlipInner" class="teaser-flip-inner">
 
-              <!-- Тёмный фон с мягкой подсветкой по центру -->
-              <rect width="400" height="400" fill="url(#cubGlow)" />
+              <!-- ЛИЦЕВАЯ СТОРОНА: Чистая обложка снежного барса Мей-Мей (БЕЗ знака вопроса) -->
+              <div class="teaser-face teaser-face-front group">
+                <!-- Встроенный монохромный SVG-фоллбек: снежный барс Мей-Мей с лапкой (без «?») -->
+                <svg
+                  class="absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  viewBox="0 0 400 400"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  role="img"
+                  aria-label="Обложка игры Мей-Мей кликер — снежный барс Мей-Мей"
+                >
+                  <defs>
+                    <radialGradient id="cubGlow" cx="50%" cy="44%" r="58%">
+                      <stop offset="0%" stop-color="#4e4e4e" />
+                      <stop offset="52%" stop-color="#222222" />
+                      <stop offset="100%" stop-color="#080808" />
+                    </radialGradient>
+                    <radialGradient id="furGrad" cx="50%" cy="38%" r="55%">
+                      <stop offset="0%" stop-color="#a8a8a8" />
+                      <stop offset="55%" stop-color="#5a5a5a" />
+                      <stop offset="100%" stop-color="#1b1b1b" />
+                    </radialGradient>
+                    <radialGradient id="muzzleGrad" cx="50%" cy="45%" r="55%">
+                      <stop offset="0%" stop-color="#d4d4d4" />
+                      <stop offset="70%" stop-color="#858585" />
+                      <stop offset="100%" stop-color="#3a3a3a" />
+                    </radialGradient>
+                    <radialGradient id="pawGrad" cx="50%" cy="32%" r="60%">
+                      <stop offset="0%" stop-color="#bababa" />
+                      <stop offset="70%" stop-color="#626262" />
+                      <stop offset="100%" stop-color="#1e1e1e" />
+                    </radialGradient>
+                    <filter id="furTexture" x="-10%" y="-10%" width="120%" height="120%">
+                      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" result="noise" />
+                      <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise" />
+                      <feBlend mode="soft-light" in="SourceGraphic" in2="grayNoise" />
+                    </filter>
+                  </defs>
 
-              <!-- Силуэт и голова снежного барса Мей-Мей -->
-              <g filter="url(#furTexture)">
-                <path d="M55 400 C62 290, 92 228, 200 228 C308 228, 338 290, 345 400 Z" fill="#1e1e1e" />
+                  <!-- Атмосферный размытый фон -->
+                  <rect width="400" height="400" fill="url(#cubGlow)" />
 
-                <!-- Левое и правое уши барса -->
-                <path d="M84 112 C62 56, 86 12, 134 26 C158 34, 168 58, 162 84 Z" fill="#2c2c2c" stroke="#474747" stroke-width="2" />
-                <path d="M98 92 C86 62, 98 34, 128 42 C142 46, 148 64, 142 82 Z" fill="#121212" />
-                <path d="M316 112 C338 56, 314 12, 266 26 C242 34, 232 58, 238 84 Z" fill="#2c2c2c" stroke="#474747" stroke-width="2" />
-                <path d="M302 92 C314 62, 302 34, 272 42 C258 46, 252 64, 258 82 Z" fill="#121212" />
+                  <!-- Снежный барс Мей-Мей -->
+                  <g filter="url(#furTexture)">
+                    <!-- Плечи и грудка -->
+                    <path d="M52 400 C60 288, 92 224, 200 224 C308 224, 340 288, 348 400 Z" fill="#444444" />
+                    <path d="M115 400 C122 310, 146 254, 200 254 C254 254, 278 310, 285 400 Z" fill="#777777" opacity="0.6" />
 
-                <!-- Голова и пушистые щёки -->
-                <path d="M76 172 C72 96, 122 44, 200 44 C278 44, 328 96, 324 172 C322 232, 276 266, 200 266 C124 266, 78 232, 76 172 Z" fill="url(#furGrad)" />
+                    <!-- Ушки -->
+                    <path d="M84 114 C62 56, 86 12, 134 26 C158 34, 168 58, 162 84 Z" fill="#4f4f4f" stroke="#7a7a7a" stroke-width="2" />
+                    <path d="M98 92 C86 62, 98 34, 128 42 C142 46, 148 64, 142 82 Z" fill="#181818" />
+                    <path d="M316 114 C338 56, 314 12, 266 26 C242 34, 232 58, 238 84 Z" fill="#4f4f4f" stroke="#7a7a7a" stroke-width="2" />
+                    <path d="M302 92 C314 62, 302 34, 272 42 C258 46, 252 64, 258 82 Z" fill="#181818" />
 
-                <!-- Пятна снежного барса -->
-                <g fill="#0c0c0c" opacity="0.82">
-                  <ellipse cx="164" cy="64" rx="5" ry="3.5" transform="rotate(-15 164 64)" />
-                  <ellipse cx="182" cy="56" rx="4.5" ry="3" />
-                  <ellipse cx="200" cy="62" rx="5.5" ry="3.2" />
-                  <ellipse cx="218" cy="57" rx="4.5" ry="3" />
-                  <ellipse cx="236" cy="65" rx="5" ry="3.5" transform="rotate(15 236 65)" />
-                  <ellipse cx="145" cy="78" rx="6" ry="4" transform="rotate(-25 145 78)" />
-                  <ellipse cx="255" cy="78" rx="6" ry="4" transform="rotate(25 255 78)" />
-                  <ellipse cx="176" cy="78" rx="4" ry="3" />
-                  <ellipse cx="200" cy="76" rx="4" ry="2.8" />
-                  <ellipse cx="224" cy="78" rx="4" ry="3" />
-                  <ellipse cx="100" cy="144" rx="8" ry="5" transform="rotate(-20 100 144)" />
-                  <ellipse cx="300" cy="144" rx="8" ry="5" transform="rotate(20 300 144)" />
-                  <ellipse cx="94" cy="196" rx="9" ry="5.5" transform="rotate(12 94 196)" />
-                  <ellipse cx="306" cy="196" rx="9" ry="5.5" transform="rotate(-12 306 196)" />
-                  <ellipse cx="86" cy="272" rx="11" ry="6.5" transform="rotate(-18 86 272)" />
-                  <ellipse cx="116" cy="308" rx="10" ry="6" transform="rotate(-10 116 308)" />
-                  <ellipse cx="314" cy="272" rx="11" ry="6.5" transform="rotate(18 314 272)" />
-                  <ellipse cx="284" cy="308" rx="10" ry="6" transform="rotate(10 284 308)" />
-                  <ellipse cx="80" cy="348" rx="12" ry="7" />
-                  <ellipse cx="320" cy="348" rx="12" ry="7" />
-                </g>
+                    <!-- Голова -->
+                    <path d="M74 172 C70 96, 122 42, 200 42 C278 42, 330 96, 326 172 C322 234, 276 268, 200 268 C124 268, 78 234, 74 172 Z" fill="url(#furGrad)" />
 
-                <!-- Большие тёмные глаза барса с бликами -->
-                <g>
-                  <ellipse cx="136" cy="134" rx="26" ry="22" fill="#070707" stroke="#363636" stroke-width="2" />
-                  <circle cx="128" cy="126" r="5" fill="#ffffff" opacity="0.32" />
-                  <circle cx="144" cy="139" r="2.2" fill="#ffffff" opacity="0.2" />
-                  <ellipse cx="264" cy="134" rx="26" ry="22" fill="#070707" stroke="#363636" stroke-width="2" />
-                  <circle cx="256" cy="126" r="5" fill="#ffffff" opacity="0.32" />
-                  <circle cx="272" cy="139" r="2.2" fill="#ffffff" opacity="0.2" />
-                </g>
+                    <!-- Светлая мордочка и носик -->
+                    <ellipse cx="200" cy="204" rx="54" ry="42" fill="url(#muzzleGrad)" opacity="0.92" />
+                    <path d="M181 180 C181 172, 219 172, 219 180 C219 190, 208 200, 200 200 C192 200, 181 190, 181 180 Z" fill="#151515" />
+                    <ellipse cx="195" cy="178" rx="6" ry="2.2" fill="#ffffff" opacity="0.22" />
+                    <path d="M200 200 L200 214 M200 214 C192 222, 180 220, 174 214 M200 214 C208 222, 220 220, 226 214" stroke="#181818" stroke-width="3" stroke-linecap="round" fill="none" />
 
-                <!-- Тонкие усы -->
-                <g stroke="#999999" stroke-width="1" opacity="0.35">
-                  <line x1="120" y1="196" x2="52" y2="188" />
-                  <line x1="118" y1="208" x2="46" y2="212" />
-                  <line x1="280" y1="196" x2="348" y2="188" />
-                  <line x1="282" y1="208" x2="354" y2="212" />
-                </g>
+                    <!-- Фирменные пятна снежного барса -->
+                    <g fill="#121212" opacity="0.82">
+                      <ellipse cx="164" cy="64" rx="5" ry="3.5" transform="rotate(-15 164 64)" />
+                      <ellipse cx="182" cy="56" rx="4.5" ry="3" />
+                      <ellipse cx="200" cy="62" rx="5.5" ry="3.2" />
+                      <ellipse cx="218" cy="57" rx="4.5" ry="3" />
+                      <ellipse cx="236" cy="65" rx="5" ry="3.5" transform="rotate(15 236 65)" />
+                      <ellipse cx="145" cy="78" rx="6" ry="4" transform="rotate(-25 145 78)" />
+                      <ellipse cx="255" cy="78" rx="6" ry="4" transform="rotate(25 255 78)" />
+                      <ellipse cx="176" cy="78" rx="4" ry="3" />
+                      <ellipse cx="200" cy="76" rx="4" ry="2.8" />
+                      <ellipse cx="224" cy="78" rx="4" ry="3" />
+                      <ellipse cx="100" cy="144" rx="8" ry="5" transform="rotate(-20 100 144)" />
+                      <ellipse cx="300" cy="144" rx="8" ry="5" transform="rotate(20 300 144)" />
+                      <ellipse cx="94" cy="196" rx="9" ry="5.5" transform="rotate(12 94 196)" />
+                      <ellipse cx="306" cy="196" rx="9" ry="5.5" transform="rotate(-12 306 196)" />
+                      <ellipse cx="86" cy="272" rx="11" ry="6.5" transform="rotate(-18 86 272)" />
+                      <ellipse cx="116" cy="308" rx="10" ry="6" transform="rotate(-10 116 308)" />
+                      <ellipse cx="314" cy="272" rx="11" ry="6.5" transform="rotate(18 314 272)" />
+                      <ellipse cx="284" cy="308" rx="10" ry="6" transform="rotate(10 284 308)" />
+                      <ellipse cx="80" cy="348" rx="12" ry="7" />
+                      <ellipse cx="320" cy="348" rx="12" ry="7" />
+                    </g>
 
-                <!-- Поднятая пушистая лапка -->
-                <g>
-                  <path d="M114 400 C112 346, 134 294, 200 294 C266 294, 288 346, 286 400 Z" fill="url(#pawGrad)" stroke="#353535" stroke-width="2" />
-                  <ellipse cx="144" cy="342" rx="13" ry="18" transform="rotate(-14 144 342)" fill="#080808" />
-                  <ellipse cx="178" cy="322" rx="13" ry="19" transform="rotate(-5 178 322)" fill="#080808" />
-                  <ellipse cx="218" cy="322" rx="13" ry="19" transform="rotate(5 218 322)" fill="#080808" />
-                  <ellipse cx="252" cy="342" rx="13" ry="18" transform="rotate(14 252 342)" fill="#080808" />
-                  <path d="M156 382 C156 356, 244 356, 244 382 C244 398, 224 404, 200 404 C176 404, 156 398, 156 382 Z" fill="#070707" />
-                </g>
-              </g>
+                    <!-- Большие выразительные глаза барса с бликами -->
+                    <g>
+                      <ellipse cx="136" cy="134" rx="28" ry="24" fill="#070707" stroke="#555555" stroke-width="2.5" />
+                      <circle cx="126" cy="124" r="6.5" fill="#ffffff" opacity="0.65" />
+                      <circle cx="145" cy="140" r="2.6" fill="#ffffff" opacity="0.32" />
+                      <ellipse cx="264" cy="134" rx="28" ry="24" fill="#070707" stroke="#555555" stroke-width="2.5" />
+                      <circle cx="254" cy="124" r="6.5" fill="#ffffff" opacity="0.65" />
+                      <circle cx="273" cy="140" r="2.6" fill="#ffffff" opacity="0.32" />
+                    </g>
 
-              <!-- Мягкая виньетка по краям -->
-              <rect width="400" height="400" fill="none" stroke="#050505" stroke-width="28" opacity="0.65" />
+                    <!-- Светлые усы -->
+                    <g stroke="#e5e5e5" stroke-width="1.2" opacity="0.45">
+                      <line x1="146" y1="198" x2="54" y2="188" />
+                      <line x1="144" y1="208" x2="48" y2="212" />
+                      <line x1="148" y1="218" x2="62" y2="232" />
+                      <line x1="254" y1="198" x2="346" y2="188" />
+                      <line x1="256" y1="208" x2="352" y2="212" />
+                      <line x1="252" y1="218" x2="338" y2="232" />
+                    </g>
 
-              <!-- Крупный белый знак вопроса "?" -->
-              <g>
-                <path
-                  d="M118 158 C118 112, 152 84, 202 84 C252 84, 286 112, 286 156 C286 192, 264 212, 240 226 C225 235, 222 242, 222 256 L222 264 L170 264 L170 250 C170 222, 181 206, 202 194 C218 184, 228 176, 228 160 C228 144, 217 134, 200 134 C182 134, 172 146, 172 164 L118 164 Z"
-                  fill="#ffffff"
+                    <!-- Поднятая пушистая лапка с чёрными подушечками -->
+                    <g>
+                      <path d="M112 400 C110 344, 134 290, 200 290 C266 290, 290 344, 288 400 Z" fill="url(#pawGrad)" stroke="#4f4f4f" stroke-width="2" />
+                      <ellipse cx="144" cy="340" rx="13" ry="18" transform="rotate(-14 144 340)" fill="#080808" />
+                      <ellipse cx="178" cy="320" rx="13" ry="19" transform="rotate(-5 178 320)" fill="#080808" />
+                      <ellipse cx="218" cy="320" rx="13" ry="19" transform="rotate(5 218 320)" fill="#080808" />
+                      <ellipse cx="252" cy="340" rx="13" ry="18" transform="rotate(14 252 340)" fill="#080808" />
+                      <path d="M156 382 C156 356, 244 356, 244 382 C244 398, 224 404, 200 404 C176 404, 156 398, 156 382 Z" fill="#070707" />
+                    </g>
+                  </g>
+
+                  <!-- Мягкая виньетка по краям -->
+                  <rect width="400" height="400" fill="none" stroke="#050505" stroke-width="24" opacity="0.55" />
+                </svg>
+
+                <!-- Автоматическая подстановка meimei.jpg из репозитория (чистая фотография барса) -->
+                <img
+                  src="meimei.jpg"
+                  alt="Мей-Мей кликер"
+                  class="absolute inset-0 w-full h-full object-cover z-10 pointer-events-none transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  onerror="this.style.display='none'"
                 />
-                <rect x="170" y="280" width="52" height="52" fill="#ffffff" />
-              </g>
-            </svg>
 
-            <!-- Автоматическая подстановка meimei.jpg, если файл загружен рядом с index.html -->
-            <img
-              src="meimei.jpg"
-              alt="Мей-Мей кликер"
-              class="absolute inset-0 w-full h-full object-cover z-10 pointer-events-none transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-              onerror="this.style.display='none'"
-            />
+                <!-- Диагональный блик при наведении -->
+                <div class="teaser-shine" aria-hidden="true"></div>
 
-            <!-- Угловой бейдж RUSTORE EXCLUSIVE с точным монохромным логотипом RuStore -->
-            <div class="pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center gap-2 bg-[#050505]/90 border border-[#262626] px-2.5 py-1.5">
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <g transform="skewY(14)">
-                  <rect x="18" y="2" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
-                  <rect x="11" y="5" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
-                  <rect x="4" y="8" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
-                </g>
-              </svg>
-              <span class="text-[10px] uppercase tracking-[0.16em] text-white">RUSTORE EXCLUSIVE</span>
+                <!-- Угловой бейдж: логотип RuStore + пульсирующая белая точка + ВЫШЛА В RUSTORE -->
+                <div class="pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center gap-2 bg-[#050505]/92 border border-[#3a3a3a] px-2.5 py-1.5">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <g transform="skewY(14)">
+                      <rect x="18" y="2" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                      <rect x="11" y="5" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                      <rect x="4" y="8" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                    </g>
+                  </svg>
+                  <span class="w-1.5 h-1.5 bg-white inline-block pulse-pixel" aria-hidden="true"></span>
+                  <span class="text-[10px] uppercase tracking-[0.14em] text-white font-semibold">ВЫШЛА В RUSTORE</span>
+                </div>
+
+                <!-- Индикатор релиза в правом нижнем углу -->
+                <div class="pointer-events-none absolute bottom-3 right-3 z-20 bg-[#050505]/92 border border-[#262626] px-2 py-1 text-[10px] tracking-[0.16em] text-[#cccccc]">
+                  GAME #01 · LIVE
+                </div>
+              </div>
+
+              <!-- ОБРАТНАЯ СТОРОНА: Встроенный хай-тек QR-сканер для мгновенного скачивания -->
+              <div class="teaser-face teaser-face-back flex flex-col items-center justify-between p-4 sm:p-5 bg-[#080808]">
+                <div class="w-full flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#888888]">
+                  <span class="inline-flex items-center gap-1.5 text-white">
+                    <span class="w-1.5 h-1.5 bg-white inline-block pulse-pixel"></span>
+                    <span>RUSTORE QR</span>
+                  </span>
+                  <button
+                    type="button"
+                    data-open-modal="qrModal"
+                    data-celebrate-burst
+                    class="text-[#cccccc] hover:text-white underline underline-offset-4"
+                  >
+                    НА ВЕСЬ ЭКРАН ↗
+                  </button>
+                </div>
+
+                <!-- Рамка QR-кода со сканирующим лазером и угловыми скобками -->
+                <div class="relative p-3 my-auto">
+                  <!-- Анимированные угловые видоискатели -->
+                  <span class="qr-viewfinder-bracket pointer-events-none absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-white"></span>
+                  <span class="qr-viewfinder-bracket pointer-events-none absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-white"></span>
+                  <span class="qr-viewfinder-bracket pointer-events-none absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-white"></span>
+                  <span class="qr-viewfinder-bracket pointer-events-none absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-white"></span>
+
+                  <!-- Контрастная белая подложка для безошибочного сканирования -->
+                  <div class="relative w-[188px] h-[188px] sm:w-[205px] sm:h-[205px] bg-white p-2 overflow-hidden flex items-center justify-center">
+                    <img
+                      src="qr.jpg"
+                      alt="QR-код Мей-Мей кликер в RuStore"
+                      data-qr-img
+                      class="w-full h-full object-contain block"
+                    />
+                    <!-- Запасной центральный значок RuStore (включается только если сработал API-фоллбек вместо qr.jpg) -->
+                    <div data-qr-center-badge class="hidden pointer-events-none absolute inset-0 items-center justify-center">
+                      <div class="w-10 h-10 bg-[#050505] border-2 border-white flex items-center justify-center">
+                        <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                          <g transform="skewY(14)">
+                            <rect x="18" y="2" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                            <rect x="11" y="5" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                            <rect x="4" y="8" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                          </g>
+                        </svg>
+                      </div>
+                    </div>
+                    <!-- Анимированный лазерный луч сканирования -->
+                    <div class="qr-laser-line" aria-hidden="true"></div>
+                  </div>
+                </div>
+
+                <div class="w-full flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.14em] text-[#888888]">
+                  <span>НАВЕДИ КАМЕРУ ТЕЛЕФОНА</span>
+                  <button
+                    type="button"
+                    data-copy-rustore
+                    class="text-white hover:text-[#cccccc] underline underline-offset-4 shrink-0"
+                  >
+                    КОПИРОВАТЬ
+                  </button>
+                </div>
+              </div>
+
             </div>
+          </div>
 
-            <!-- Индикатор GAME #01 в правом нижнем углу -->
-            <div class="pointer-events-none absolute bottom-3 right-3 z-20 bg-[#050505]/90 border border-[#262626] px-2 py-1 text-[10px] tracking-[0.16em] text-[#888888]">
-              GAME #01
-            </div>
+          <!-- Сегментный переключатель прямо под карточкой: [ ОБЛОЖКА ] / [ QR-КОД ] -->
+          <div class="grid grid-cols-2 border-x border-b border-[#262626] bg-[#0a0a0a]" role="tablist" aria-label="Режим карточки Мей-Мей кликер">
+            <button
+              id="tabCoverBtn"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              class="cover-tab-btn is-active py-2.5 px-3 text-[11px] uppercase tracking-[0.16em] border-r border-[#262626] focus:outline-none"
+            >
+              [ ОБЛОЖКА ]
+            </button>
+            <button
+              id="tabQrBtn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-celebrate-burst
+              class="cover-tab-btn py-2.5 px-3 text-[11px] uppercase tracking-[0.16em] focus:outline-none"
+            >
+              [ QR-КОД ]
+            </button>
           </div>
         </div>
 
         <!-- Правый информационный блок игры -->
         <div class="flex-1 min-w-0 max-w-xl stagger-item" style="--stagger: 2;">
           <div class="text-[11px] uppercase tracking-[0.2em] text-[#888888] mb-3">
-            01 // ЕДИНСТВЕННАЯ ИГРА В RUSTORE
+            01 // РЕЛИЗ В RUSTORE · 9 ДНЕЙ МОДЕРАЦИИ
           </div>
 
-          <h2 class="font-pixel text-xl sm:text-2xl lg:text-[26px] leading-[1.65] uppercase tracking-[0.06em] text-white">
+          <h2 class="font-pixel text-xl sm:text-2xl lg:text-[26px] leading-[1.75] uppercase tracking-[0.06em] text-white">
             МЕЙ-МЕЙ КЛИКЕР
           </h2>
-          <div class="w-9 h-[2px] bg-white mt-3.5 mb-7"></div>
+          <div class="w-9 h-[2px] bg-white mt-3.5 mb-5"></div>
+
+          <!-- Монохромный терминальный бейдж статуса релиза -->
+          <div class="inline-flex items-center gap-2.5 border border-white/40 bg-[#0e0e0e] px-3.5 py-2 mb-6 text-[11px] sm:text-xs uppercase tracking-[0.12em] text-white">
+            <span class="w-2 h-2 bg-white inline-block shrink-0 pulse-pixel" aria-hidden="true"></span>
+            <span><strong id="modDaysCounter" data-count-days="9" class="font-bold">9</strong> ДНЕЙ МОДЕРАЦИИ ПРОЙДЕНО — ИГРА ВЫШЛА!</span>
+          </div>
 
           <!-- Характеристики игры с монохромными SVG-иконками -->
-          <div class="space-y-4 text-xs sm:text-sm leading-relaxed">
+          <div class="space-y-3.5 text-xs sm:text-sm leading-relaxed">
             <!-- 1. Платформа -->
             <div class="flex items-start gap-3.5">
               <span class="mt-0.5 shrink-0 text-white" aria-hidden="true">
@@ -837,7 +1148,25 @@
               </p>
             </div>
 
-            <!-- 2. Жанр -->
+            <!-- 2. Статус -->
+            <div class="flex items-start gap-3.5">
+              <span class="mt-0.5 shrink-0 text-white" aria-hidden="true">
+                <svg class="pixel-crisp w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
+                  <rect x="2" y="8" width="2" height="2" />
+                  <rect x="4" y="10" width="2" height="2" />
+                  <rect x="6" y="10" width="2" height="2" />
+                  <rect x="8" y="8" width="2" height="2" />
+                  <rect x="10" y="6" width="2" height="2" />
+                  <rect x="12" y="4" width="2" height="2" />
+                </svg>
+              </span>
+              <p class="text-[#888888]">
+                <span class="text-[#666666]">Статус:</span>
+                <span class="text-white ml-1.5">Вышла в релиз (после 9 дней модерации)</span>
+              </p>
+            </div>
+
+            <!-- 3. Жанр -->
             <div class="flex items-start gap-3.5">
               <span class="mt-0.5 shrink-0 text-[#888888]" aria-hidden="true">
                 <svg class="pixel-crisp w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
@@ -859,7 +1188,7 @@
               </p>
             </div>
 
-            <!-- 3. Модель -->
+            <!-- 4. Модель -->
             <div class="flex items-start gap-3.5">
               <span class="mt-0.5 shrink-0 text-[#888888]" aria-hidden="true">
                 <svg class="pixel-crisp w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
@@ -880,7 +1209,7 @@
               </p>
             </div>
 
-            <!-- 4. Описание -->
+            <!-- 5. Описание -->
             <div class="flex items-start gap-3.5">
               <span class="mt-0.5 shrink-0 text-[#888888]" aria-hidden="true">
                 <svg class="pixel-crisp w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
@@ -901,21 +1230,48 @@
             </div>
           </div>
 
-          <!-- Кнопки действий -->
-          <div class="mt-9 flex flex-wrap items-center gap-6">
+          <!-- Кнопки действий: СКАЧАТЬ В RUSTORE + QR-КОД + ПОДРОБНЕЕ -->
+          <div class="mt-9 flex flex-wrap items-center gap-3.5 sm:gap-4">
+            <a
+              href="https://www.rustore.ru/catalog/app/com.meimei.clicker"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-celebrate-burst
+              class="btn-solid inline-flex items-center justify-center gap-3 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] w-full sm:w-auto"
+            >
+              <span>СКАЧАТЬ В RUSTORE</span>
+              <span class="arrow-kick" aria-hidden="true">↗</span>
+            </a>
+
             <button
               type="button"
-              data-open-modal="gameModal"
-              class="btn-solid inline-flex items-center justify-center gap-3 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em]"
+              data-open-modal="qrModal"
+              data-celebrate-burst
+              class="btn-ghost inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-xs uppercase tracking-[0.16em] w-full sm:w-auto"
             >
-              <span>RUSTORE · СКОРО</span>
-              <span class="arrow-kick" aria-hidden="true">↗</span>
+              <svg class="pixel-crisp w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="1" y="1" width="5" height="5" />
+                <rect x="2" y="2" width="3" height="3" fill="#050505" />
+                <rect x="3" y="3" width="1" height="1" />
+                <rect x="10" y="1" width="5" height="5" />
+                <rect x="11" y="2" width="3" height="3" fill="#050505" />
+                <rect x="12" y="3" width="1" height="1" />
+                <rect x="1" y="10" width="5" height="5" />
+                <rect x="2" y="11" width="3" height="3" fill="#050505" />
+                <rect x="3" y="12" width="1" height="1" />
+                <rect x="8" y="8" width="2" height="2" />
+                <rect x="11" y="8" width="2" height="2" />
+                <rect x="13" y="10" width="2" height="2" />
+                <rect x="8" y="12" width="3" height="3" />
+                <rect x="12" y="13" width="3" height="2" />
+              </svg>
+              <span>QR-КОД</span>
             </button>
 
             <button
               type="button"
               data-open-modal="gameModal"
-              class="text-xs uppercase tracking-[0.18em] text-[#888888] hover:text-white active:translate-y-[1px] underline underline-offset-8 decoration-[#555555] hover:decoration-white transition-all py-2"
+              class="text-xs uppercase tracking-[0.18em] text-[#888888] hover:text-white active:translate-y-[1px] underline underline-offset-8 decoration-[#555555] hover:decoration-white transition-all py-2 px-1"
             >
               ПОДРОБНЕЕ
             </button>
@@ -957,7 +1313,7 @@
 
         <!-- Правая колонка: заголовок (MinecraftRus), описание и ссылка на манифест -->
         <div class="lg:col-span-6 lg:pl-4 stagger-item" style="--stagger: 2;">
-          <h2 class="font-pixel text-xl sm:text-2xl lg:text-[26px] leading-[1.65] uppercase tracking-[0.06em] text-white">
+          <h2 class="font-pixel text-xl sm:text-2xl lg:text-[26px] leading-[1.75] uppercase tracking-[0.06em] text-white">
             ПОЧЕМУ И КАК?
           </h2>
           <div class="w-9 h-[2px] bg-white mt-3.5 mb-6"></div>
@@ -1001,7 +1357,7 @@
                 <rect x="4" y="8" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
               </g>
             </svg>
-            <span class="font-pixel text-2xl sm:text-3xl leading-[1.65] text-white">1</span>
+            <span id="gamesCountMetric" data-count-games="1" class="font-pixel text-2xl sm:text-3xl leading-[1.75] text-white">1</span>
           </div>
           <span class="mt-3 text-xs text-[#888888] group-hover:text-white transition-colors">
             игра в RuStore
@@ -1021,7 +1377,7 @@
               <rect x="2" y="6" width="28" height="20" rx="5.5" fill="#ffffff" />
               <polygon points="13,11.5 13,20.5 21.5,16" fill="#050505" />
             </svg>
-            <span class="font-pixel text-base sm:text-xl leading-[1.65] text-white">
+            <span class="font-pixel text-base sm:text-xl leading-[1.75] text-white">
               YouTube
             </span>
           </div>
@@ -1058,7 +1414,7 @@
                 fill="#ffffff"
               />
             </svg>
-            <span class="font-pixel text-base sm:text-xl leading-[1.65] text-white">
+            <span class="font-pixel text-base sm:text-xl leading-[1.75] text-white">
               TikTok
             </span>
           </div>
@@ -1078,7 +1434,7 @@
             <span
               id="optCountMetric"
               data-count-target="95"
-              class="font-pixel text-2xl sm:text-3xl leading-[1.65] text-white transition-transform duration-200 group-hover:scale-105"
+              class="font-pixel text-2xl sm:text-3xl leading-[1.75] text-white transition-transform duration-200 group-hover:scale-105"
             >
               95%
             </span>
@@ -1137,7 +1493,7 @@
         </button>
       </div>
 
-      <!-- Правая часть -->
+      <!-- Правая часть: внешние ссылки -->
       <div class="flex items-center gap-5">
         <a href="https://www.youtube.com/@toochka_0o0" target="_blank" rel="noopener noreferrer" class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors">
           YOUTUBE
@@ -1145,28 +1501,29 @@
         <a href="https://www.tiktok.com/@toochka_0o0" target="_blank" rel="noopener noreferrer" class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors">
           TIKTOK
         </a>
-        <button
-          type="button"
-          data-open-modal="gameModal"
-          class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors uppercase"
+        <a
+          href="https://www.rustore.ru/catalog/app/com.meimei.clicker"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors"
         >
           RUSTORE
-        </button>
+        </a>
       </div>
     </div>
   </footer>
 
   <!-- ======================================================================= -->
-  <!-- МОДАЛЬНОЕ ОКНО 1: ПОДРОБНОСТИ И СТАТУС «МЕЙ-МЕЙ КЛИКЕР»                 -->
+  <!-- МОДАЛЬНОЕ ОКНО 1: ПОДРОБНОСТИ РЕЛИЗА «МЕЙ-МЕЙ КЛИКЕР»                   -->
   <!-- ======================================================================= -->
   <div
     id="gameModal"
-    class="overlay-shell fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+    class="overlay-shell fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
     role="dialog"
     aria-modal="true"
     aria-labelledby="gameModalTitle"
   >
-    <div class="modal-panel w-full max-w-lg border border-white bg-[#0a0a0a] p-6 sm:p-8 relative shadow-[0_0_40px_rgba(255,255,255,0.08)]">
+    <div class="modal-panel w-full max-w-lg border border-white bg-[#0a0a0a] p-6 sm:p-8 relative shadow-[0_0_40px_rgba(255,255,255,0.08)] my-auto">
       <button
         type="button"
         data-close-modal
@@ -1176,7 +1533,7 @@
         ×
       </button>
 
-      <div class="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#888888] mb-3">
+      <div class="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-white mb-3">
         <svg class="w-3.5 h-3.5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
           <g transform="skewY(14)">
             <rect x="18" y="2" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.3" />
@@ -1184,23 +1541,24 @@
             <rect x="4" y="8" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.3" />
           </g>
         </svg>
-        <span>RUSTORE // ЕДИНСТВЕННАЯ ИГРА</span>
+        <span class="w-1.5 h-1.5 bg-white inline-block pulse-pixel" aria-hidden="true"></span>
+        <span>RUSTORE // РЕЛИЗ СОСТОЯЛСЯ</span>
       </div>
 
-      <h3 id="gameModalTitle" class="font-pixel text-lg sm:text-xl leading-[1.65] uppercase tracking-[0.06em] text-white">
+      <h3 id="gameModalTitle" class="font-pixel text-lg sm:text-xl leading-[1.75] uppercase tracking-[0.06em] text-white">
         МЕЙ-МЕЙ КЛИКЕР
       </h3>
       <div class="w-8 h-[2px] bg-white mt-3 mb-5"></div>
 
       <p class="text-xs sm:text-sm text-[#cccccc] leading-relaxed mb-5">
-        Кликер про снежного барса Мей-Мей. Без рекламы, доната и интернета. Сейчас готовим финальную сборку к выходу в RuStore.
+        <strong class="text-white">9 дней модерации — и игра вышла!</strong> Кликер про снежного барса Мей-Мей уже доступен для скачивания в RuStore. Никакой рекламы, доната и обязательного интернета.
       </p>
 
-      <!-- Прогресс готовности с плавной анимацией 0% -> 95% -->
-      <div class="border border-[#262626] bg-[#050505] p-4 space-y-3 text-xs mb-6">
+      <!-- Прогресс релиза 100% + мини-превью QR-кода -->
+      <div class="border border-[#262626] bg-[#050505] p-4 space-y-3.5 text-xs mb-6">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[#888888]">ВИЗУАЛ И ОПТИМИЗАЦИЯ</span>
-          <span id="modalProgressValue" class="text-white font-semibold">95%</span>
+          <span class="text-[#888888]">РЕЛИЗ В RUSTORE</span>
+          <span id="modalProgressValue" class="text-white font-semibold">100%</span>
         </div>
         <div class="w-full h-2 border border-[#262626] bg-[#0e0e0e] p-[1px]">
           <div
@@ -1210,41 +1568,177 @@
           ></div>
         </div>
 
-        <ul class="pt-2 space-y-1.5 text-[#aaaaaa] border-t border-dashed border-[#262626]">
-          <li>+ Главный герой — снежный барс Мей-Мей</li>
-          <li>+ 0% рекламы и 0% платных покупок</li>
-          <li>+ Работает полностью без интернета</li>
-          <li>+ Стабильный высокий FPS на Android</li>
-        </ul>
+        <div class="pt-2.5 border-t border-dashed border-[#262626] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <ul class="space-y-1.5 text-[#aaaaaa]">
+            <li>+ 9 дней модерации пройдено</li>
+            <li>+ Главный герой — снежный барс Мей-Мей</li>
+            <li>+ 0% рекламы и 0% платных покупок</li>
+            <li>+ Работает полностью без интернета</li>
+          </ul>
+
+          <!-- Мини-превью QR-кода (клик открывает полный сканер) -->
+          <button
+            type="button"
+            data-open-modal="qrModal"
+            data-celebrate-burst
+            title="Открыть QR-код на весь экран"
+            class="group shrink-0 border border-[#3a3a3a] hover:border-white bg-[#0a0a0a] p-2 flex flex-col items-center gap-1.5 transition-colors self-center sm:self-auto"
+          >
+            <div class="relative w-16 h-16 bg-white p-1 flex items-center justify-center">
+              <img
+                src="qr.jpg"
+                alt="Мини QR-код RuStore"
+                data-qr-img
+                class="w-full h-full object-contain block"
+              />
+              <div data-qr-center-badge class="hidden pointer-events-none absolute inset-0 items-center justify-center">
+                <div class="w-4 h-4 bg-[#050505] border border-white flex items-center justify-center">
+                  <svg class="w-2.5 h-2.5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <g transform="skewY(14)">
+                      <rect x="18" y="2" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                      <rect x="11" y="5" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                      <rect x="4" y="8" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <span class="text-[9px] uppercase tracking-[0.14em] text-[#888888] group-hover:text-white">QR ↗</span>
+          </button>
+        </div>
       </div>
 
-      <p class="text-[11px] text-[#888888] mb-3 uppercase tracking-[0.14em]">
-        Следи за датой выхода в наших соцсетях:
-      </p>
-
-      <div class="flex flex-col sm:flex-row gap-3">
+      <!-- Главная кнопка скачивания + соцсети -->
+      <div class="flex flex-col gap-3">
         <a
-          href="https://www.youtube.com/@toochka_0o0"
+          href="https://www.rustore.ru/catalog/app/com.meimei.clicker"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn-solid flex-1 py-3 px-4 text-center text-xs font-semibold uppercase tracking-[0.14em]"
+          data-celebrate-burst
+          class="btn-solid w-full py-3.5 px-4 text-center text-xs font-semibold uppercase tracking-[0.16em]"
         >
-          <span>YouTube @toochka_0o0 <span class="arrow-kick">↗</span></span>
+          <span>СКАЧАТЬ В RUSTORE <span class="arrow-kick">↗</span></span>
         </a>
+
+        <div class="grid grid-cols-2 gap-3">
+          <a
+            href="https://www.youtube.com/@toochka_0o0"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-ghost py-2.5 px-3 text-center text-[11px] uppercase tracking-[0.12em]"
+          >
+            <span>YouTube <span class="arrow-kick">↗</span></span>
+          </a>
+          <a
+            href="https://www.tiktok.com/@toochka_0o0"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-ghost py-2.5 px-3 text-center text-[11px] uppercase tracking-[0.12em]"
+          >
+            <span>TikTok <span class="arrow-kick">↗</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО 2: ХАЙ-ТЕК QR-СКАНЕР ДЛЯ RUSTORE                         -->
+  <!-- ======================================================================= -->
+  <div
+    id="qrModal"
+    class="overlay-shell fixed inset-0 z-50 bg-black/88 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qrModalTitle"
+  >
+    <div class="modal-panel w-full max-w-md border border-white bg-[#0a0a0a] p-6 sm:p-8 relative shadow-[0_0_45px_rgba(255,255,255,0.1)] my-auto">
+      <button
+        type="button"
+        data-close-modal
+        aria-label="Закрыть окно QR-кода"
+        class="absolute top-4 right-4 w-9 h-9 border border-[#262626] hover:border-white text-[#888888] hover:text-white active:translate-y-[1px] text-lg flex items-center justify-center transition-all"
+      >
+        ×
+      </button>
+
+      <div class="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#888888] mb-2.5">
+        <span class="w-1.5 h-1.5 bg-white inline-block pulse-pixel" aria-hidden="true"></span>
+        <span>SCANNER // RUSTORE DOWNLOAD</span>
+      </div>
+
+      <h3 id="qrModalTitle" class="font-pixel text-base sm:text-lg leading-[1.75] uppercase tracking-[0.06em] text-white">
+        QR-КОД ИГРЫ
+      </h3>
+      <div class="w-8 h-[2px] bg-white mt-2.5 mb-5"></div>
+
+      <!-- 3D-сцена QR-сканера с наклоном за мышью, лазером и видоискателями -->
+      <div class="qr-modal-stage flex flex-col items-center justify-center mb-5">
+        <div id="qrModalTilt" class="qr-modal-tilt relative p-4 bg-[#050505] border border-[#262626]">
+          <!-- Анимированные угловые видоискатели -->
+          <span class="qr-viewfinder-bracket pointer-events-none absolute top-1.5 left-1.5 w-5 h-5 border-t-2 border-l-2 border-white"></span>
+          <span class="qr-viewfinder-bracket pointer-events-none absolute top-1.5 right-1.5 w-5 h-5 border-t-2 border-r-2 border-white"></span>
+          <span class="qr-viewfinder-bracket pointer-events-none absolute bottom-1.5 left-1.5 w-5 h-5 border-b-2 border-l-2 border-white"></span>
+          <span class="qr-viewfinder-bracket pointer-events-none absolute bottom-1.5 right-1.5 w-5 h-5 border-b-2 border-r-2 border-white"></span>
+
+          <!-- Белая контрастная подложка для идеального считывания камерой -->
+          <div class="relative w-[220px] h-[220px] sm:w-[244px] sm:h-[244px] bg-white p-2.5 overflow-hidden flex items-center justify-center">
+            <img
+              src="qr.jpg"
+              alt="QR-код для скачивания Мей-Мей кликер в RuStore"
+              data-qr-img
+              class="w-full h-full object-contain block"
+            />
+            <!-- Запасной центральный логотип RuStore поверх API-фоллбека -->
+            <div data-qr-center-badge class="hidden pointer-events-none absolute inset-0 items-center justify-center">
+              <div class="w-12 h-12 bg-[#050505] border-2 border-white flex items-center justify-center shadow-md">
+                <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <g transform="skewY(14)">
+                    <rect x="18" y="2" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                    <rect x="11" y="5" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                    <rect x="4" y="8" width="10" height="17" rx="2.5" fill="#ffffff" stroke="#050505" stroke-width="1.2" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <!-- Анимированный лазерный луч -->
+            <div class="qr-laser-line" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <p class="mt-3 text-[11px] text-[#888888] text-center">
+          Наведи камеру смартфона, чтобы открыть <span class="text-white">Мей-Мей кликер</span> в RuStore
+        </p>
+      </div>
+
+      <!-- Ссылка и кнопки копирования / перехода -->
+      <div class="border border-[#262626] bg-[#050505] px-3 py-2 text-[10px] text-[#888888] text-center truncate mb-4">
+        rustore.ru/catalog/app/com.meimei.clicker
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button
+          type="button"
+          data-copy-rustore
+          class="btn-ghost flex-1 py-3 px-3 text-xs uppercase tracking-[0.12em]"
+        >
+          <span>СКОПИРОВАТЬ ССЫЛКУ</span>
+        </button>
         <a
-          href="https://www.tiktok.com/@toochka_0o0"
+          href="https://www.rustore.ru/catalog/app/com.meimei.clicker"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn-ghost flex-1 py-3 px-4 text-center text-xs uppercase tracking-[0.14em]"
+          data-celebrate-burst
+          class="btn-solid flex-1 py-3 px-3 text-center text-xs font-semibold uppercase tracking-[0.12em]"
         >
-          <span>TikTok @toochka_0o0 <span class="arrow-kick">↗</span></span>
+          <span>ОТКРЫТЬ RUSTORE <span class="arrow-kick">↗</span></span>
         </a>
       </div>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- МОДАЛЬНОЕ ОКНО 2: МАНИФЕСТ И ПРИНЦИПЫ TOOCHKA                           -->
+  <!-- МОДАЛЬНОЕ ОКНО 3: МАНИФЕСТ И ПРИНЦИПЫ TOOCHKA                           -->
   <!-- ======================================================================= -->
   <div
     id="manifestoModal"
@@ -1267,7 +1761,7 @@
         TOOCHKA // ПРИНЦИПЫ И СТЕК
       </div>
 
-      <h3 id="manifestoTitle" class="font-pixel text-lg sm:text-xl leading-[1.65] uppercase tracking-[0.06em] text-white">
+      <h3 id="manifestoTitle" class="font-pixel text-lg sm:text-xl leading-[1.75] uppercase tracking-[0.06em] text-white">
         МАНИФЕСТ
       </h3>
       <div class="w-8 h-[2px] bg-white mt-3 mb-5"></div>
@@ -1279,7 +1773,7 @@
         </div>
         <div class="border border-[#262626] bg-[#050505] p-3.5">
           <p class="text-white font-semibold uppercase text-xs mb-1">02. ВИЗУАЛ И ОПТИМИЗАЦИЯ — 95%</p>
-          <p class="text-xs text-[#888888]">Никакого лишнего кода и тяжёлых эффектов: проекты весят мало, мгновенно открываются и не нагружают устройство.</p>
+          <p class="text-xs text-[#888888]">Чистая архитектура и строгий контроль ресурсов: мгновенный старт, минимальный вес и ровный FPS без перегрева устройства.</p>
         </div>
         <div class="border border-[#262626] bg-[#050505] p-3.5">
           <p class="text-white font-semibold uppercase text-xs mb-1">03. ОФЛАЙН-СВОБОДА</p>
@@ -1300,7 +1794,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- МОДАЛЬНОЕ ОКНО 3: КОНТАКТЫ И ПРЯМАЯ СВЯЗЬ                               -->
+  <!-- МОДАЛЬНОЕ ОКНО 4: КОНТАКТЫ И ПРЯМАЯ СВЯЗЬ                               -->
   <!-- ======================================================================= -->
   <div
     id="contactModal"
@@ -1323,7 +1817,7 @@
         TOOCHKA // DIRECT CONTACT
       </div>
 
-      <h3 id="contactModalTitle" class="font-pixel text-lg sm:text-xl leading-[1.65] uppercase tracking-[0.06em] text-white">
+      <h3 id="contactModalTitle" class="font-pixel text-lg sm:text-xl leading-[1.75] uppercase tracking-[0.06em] text-white">
         КОНТАКТЫ
       </h3>
       <div class="w-8 h-[2px] bg-white mt-3 mb-5"></div>
@@ -1374,7 +1868,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- МОДАЛЬНОЕ ОКНО 4: ПРОЧЕЕ (TOOCHKA — ВЫДУМАННЫЙ ПСЕВДОНИМ)               -->
+  <!-- МОДАЛЬНОЕ ОКНО 5: ПРОЧЕЕ (TOOCHKA — ВЫДУМАННЫЙ ПСЕВДОНИМ)               -->
   <!-- ======================================================================= -->
   <div
     id="miscModal"
@@ -1397,7 +1891,7 @@
         TOOCHKA // ИНФО
       </div>
 
-      <h3 id="miscModalTitle" class="font-pixel text-lg sm:text-xl leading-[1.65] uppercase tracking-[0.06em] text-white">
+      <h3 id="miscModalTitle" class="font-pixel text-lg sm:text-xl leading-[1.75] uppercase tracking-[0.06em] text-white">
         ПРОЧЕЕ
       </h3>
       <div class="w-8 h-[2px] bg-white mt-3 mb-5"></div>
@@ -1439,15 +1933,23 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- JAVASCRIPT: ГЛОБАЛЬНЫЕ КЛИКИ, 3D CANVAS, 3D-НАКЛОН, СЕТКА, АНИМАЦИИ     -->
+  <!-- JAVASCRIPT: КЛИКИ + САЛЮТ, 3D CANVAS, 3D-ПЕРЕВОРОТ, QR-ФОЛЛБЕК, СЕТКА   -->
   <!-- ======================================================================= -->
   <script>
     (function () {
       'use strict';
 
       const CONTACT_EMAIL = 'support@toochka.fun';
+      const RUSTORE_URL = 'https://www.rustore.ru/catalog/app/com.meimei.clicker';
+      const QR_FALLBACK_URL =
+        'https://api.qrserver.com/v1/create-qr-code/?size=320x320&ecc=H&margin=10&data=' +
+        encodeURIComponent(RUSTORE_URL);
       const SCRAMBLE_GLYPHS = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ01#/_+';
-      const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const REDUCED_MOTION =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Глобальный хелпер праздничного пиксельного салюта (подключается из initGlobalClickEffects)
+      let spawnCelebrationBurst = function () {};
 
       /* =====================================================================
          УТИЛИТА: ПОКАЗ ПИКСЕЛЬНОГО TOAST-УВЕДОМЛЕНИЯ
@@ -1463,6 +1965,28 @@
         toastTimer = setTimeout(() => {
           toast.classList.remove('is-shown');
         }, 2800);
+      }
+
+      /* =====================================================================
+         УТИЛИТА: КОПИРОВАНИЕ ТЕКСТА В БУФЕР ЧЕРЕЗ execCommand (ДЛЯ IFRAME)
+         ===================================================================== */
+      function copyTextReliable(text, successMsg) {
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = text;
+          tempInput.setAttribute('readonly', '');
+          tempInput.style.position = 'fixed';
+          tempInput.style.top = '-9999px';
+          tempInput.style.left = '-9999px';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          tempInput.setSelectionRange(0, tempInput.value.length);
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast(successMsg);
+        } catch (err) {
+          showToast(text);
+        }
       }
 
       /* =====================================================================
@@ -1506,8 +2030,8 @@
       }
 
       /* =====================================================================
-         1. ГЛОБАЛЬНЫЙ ЭФФЕКТ ПИКСЕЛЬНОГО КЛИКА (ОБЫЧНЫЙ СИСТЕМНЫЙ КУРСОР)
-            Останавливает requestAnimationFrame при простое (0% нагрузки в покое)
+         1. ГЛОБАЛЬНЫЙ CANVAS ПИКСЕЛЬНЫХ КЛИКОВ + ПРАЗДНИЧНЫЙ САЛЮТ РЕЛИЗА
+            Полностью засыпает в покое (0% нагрузки на CPU/GPU)
          ===================================================================== */
       function initGlobalClickEffects() {
         const canvas = document.getElementById('globalClickCanvas');
@@ -1541,7 +2065,14 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        function spawnBurst(x, y) {
+        function ensureRunning() {
+          if (!rafId) {
+            rafId = requestAnimationFrame(render);
+          }
+        }
+
+        // Обычный пиксельный всплеск на любой клик / тап
+        function spawnClickBurst(x, y) {
           const count = 9 + ((Math.random() * 4) | 0);
           for (let i = 0; i < count; i++) {
             const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.55;
@@ -1552,13 +2083,16 @@
               vx: Math.cos(angle) * speed,
               vy: Math.sin(angle) * speed - 0.65,
               size: 2 + ((Math.random() * 3) | 0),
+              w: 0,
+              h: 0,
+              gravity: 0.11,
+              drag: 0.94,
               life: 1,
               decay: 0.03 + Math.random() * 0.022,
               color: shades[(Math.random() * shades.length) | 0],
             });
           }
 
-          // Расходящаяся квадратная 0px ударная волна
           ripples.push({
             x,
             y,
@@ -1567,19 +2101,47 @@
             alpha: 0.85,
           });
 
-          if (!rafId) {
-            rafId = requestAnimationFrame(render);
-          }
+          ensureRunning();
         }
+
+        // Праздничный монохромный пиксельный салют (pixel confetti burst)
+        spawnCelebrationBurst = function (x, y) {
+          const count = 28;
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+            const speed = 2.6 + Math.random() * 5.8;
+            const isRect = Math.random() > 0.5;
+            const base = 2 + ((Math.random() * 4) | 0);
+            particles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 2.1,
+              size: base,
+              w: isRect ? base * 2 : base,
+              h: base,
+              gravity: 0.14,
+              drag: 0.96,
+              life: 1,
+              decay: 0.016 + Math.random() * 0.014,
+              color: shades[(Math.random() * shades.length) | 0],
+            });
+          }
+
+          // Двойная квадратная ударная волна
+          ripples.push({ x, y, size: 10, maxSize: 78, alpha: 0.95 });
+          ripples.push({ x, y, size: 4, maxSize: 52, alpha: 0.65 });
+          ensureRunning();
+        };
 
         function render() {
           ctx.clearRect(0, 0, width, height);
 
-          // Отрисовка квадратных ударных волн
+          // Отрисовка квадратных 0px ударных волн
           for (let i = ripples.length - 1; i >= 0; i--) {
             const rp = ripples[i];
-            rp.size += (rp.maxSize - rp.size) * 0.2 + 1.4;
-            rp.alpha -= 0.05;
+            rp.size += (rp.maxSize - rp.size) * 0.18 + 1.5;
+            rp.alpha -= 0.045;
             if (rp.alpha <= 0.02 || rp.size >= rp.maxSize) {
               ripples.splice(i, 1);
               continue;
@@ -1595,13 +2157,13 @@
             );
           }
 
-          // Отрисовка разлетающихся пикселей
+          // Отрисовка пикселей и монохромного конфетти
           for (let i = particles.length - 1; i >= 0; i--) {
             const p = particles[i];
             p.x += p.vx;
             p.y += p.vy;
-            p.vx *= 0.94;
-            p.vy = p.vy * 0.94 + 0.11;
+            p.vx *= p.drag;
+            p.vy = p.vy * p.drag + p.gravity;
             p.life -= p.decay;
 
             if (p.life <= 0) {
@@ -1611,11 +2173,11 @@
 
             ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
             ctx.fillStyle = p.color;
-            ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+            ctx.fillRect(Math.round(p.x), Math.round(p.y), p.w || p.size, p.h || p.size);
           }
           ctx.globalAlpha = 1;
 
-          // Засыпаем, когда все частицы и волны исчезли
+          // Засыпаем, когда все частицы исчезли
           if (particles.length > 0 || ripples.length > 0) {
             rafId = requestAnimationFrame(render);
           } else {
@@ -1624,15 +2186,53 @@
         }
 
         document.addEventListener('pointerdown', (e) => {
-          spawnBurst(e.clientX, e.clientY);
+          spawnClickBurst(e.clientX, e.clientY);
         }, { passive: true });
+
+        // Праздничный всплеск на кнопках релиза и QR-кода
+        document.querySelectorAll('[data-celebrate-burst]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            const rect = el.getBoundingClientRect();
+            const cx = e.clientX || rect.left + rect.width / 2;
+            const cy = e.clientY || rect.top + rect.height / 2;
+            spawnCelebrationBurst(cx, cy);
+          });
+        });
 
         resize();
         window.addEventListener('resize', resize);
       }
 
       /* =====================================================================
-         2. ИНДИКАТОР ПРОГРЕССА ПРОКРУТКИ ПО ВЕРХНЕМУ КРАЮ ЭКРАНА
+         2. НАДЁЖНЫЙ ФОЛЛБЕК QR-КОДА (qr.jpg -> рабочий API QR с лого RuStore)
+         ===================================================================== */
+      function initQrFallbacks() {
+        document.querySelectorAll('[data-qr-img]').forEach((img) => {
+          function applyFallback() {
+            if (img.dataset.qrFallbackApplied === '1') return;
+            img.dataset.qrFallbackApplied = '1';
+            img.src = QR_FALLBACK_URL;
+
+            // Показываем аккуратный центральный монохромный логотип RuStore поверх API-QR
+            const container = img.parentElement;
+            if (container) {
+              const badge = container.querySelector('[data-qr-center-badge]');
+              if (badge) {
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+              }
+            }
+          }
+
+          img.addEventListener('error', applyFallback);
+          if (img.complete && img.naturalWidth === 0) {
+            applyFallback();
+          }
+        });
+      }
+
+      /* =====================================================================
+         3. ИНДИКАТОР ПРОГРЕССА ПРОКРУТКИ ПО ВЕРХНЕМУ КРАЮ ЭКРАНА
          ===================================================================== */
       function initScrollProgress() {
         const bar = document.getElementById('scrollProgressBar');
@@ -1658,7 +2258,7 @@
       }
 
       /* =====================================================================
-         3. ДЕКОДИРОВАНИЕ ЗАГОЛОВКА HERO ПРИ ЗАГРУЗКЕ + ГЛИТЧ ПО НАВЕДЕНИЮ
+         4. ДЕКОДИРОВАНИЕ ЗАГОЛОВКА HERO ПРИ ЗАГРУЗКЕ + ГЛИТЧ ПО НАВЕДЕНИЮ
          ===================================================================== */
       function initHeroHeadingAnimation() {
         const heading = document.getElementById('heroHeading');
@@ -1694,7 +2294,7 @@
       }
 
       /* =====================================================================
-         4. ДАННЫЕ ДЛЯ ИНТЕРАКТИВНОЙ СЕТКИ 4×2 («ПОЧЕМУ И КАК?»)
+         5. ДАННЫЕ ДЛЯ ИНТЕРАКТИВНОЙ СЕТКИ 4×2 («ПОЧЕМУ И КАК?»)
          ===================================================================== */
       const PIXEL_TILES = [
         {
@@ -1800,7 +2400,7 @@
         {
           code: '06/08',
           label: 'Оптимизация',
-          desc: 'Лёгкий вес, быстрый запуск и стабильные кадры без зависаний — всё работает плавно даже на слабых телефонах.',
+          desc: 'Быстрый старт, чистый код и стабильный FPS без лишнего веса — всё работает плавно даже на слабых телефонах.',
           svg: `
             <svg class="pixel-crisp w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 16 16" fill="none">
               <rect x="7" y="1" width="2" height="2" fill="#ffffff" />
@@ -1867,8 +2467,9 @@
       ];
 
       /* =====================================================================
-         5. ВЫСОКОПРОИЗВОДИТЕЛЬНАЯ 3D WIREFRAME-СЦЕНА (HTML5 CANVAS)
+         6. ВЫСОКОПРОИЗВОДИТЕЛЬНАЯ 3D WIREFRAME-СЦЕНА (HTML5 CANVAS)
             + Импульс вращения, энергетическое кольцо, искры и [ X: 000 // Y: 000 ]
+            + Автопауза вне зоны видимости
          ===================================================================== */
       function initHeroCanvas() {
         const canvas = document.getElementById('heroCanvas');
@@ -1910,7 +2511,6 @@
         const shockwaves = [];
         const sparks = [];
 
-        // Вершины, рёбра и грани 3D-куба
         const cubeVerts = [
           [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
           [-1, -1,  1], [1, -1,  1], [1, 1,  1], [-1, 1,  1],
@@ -1925,7 +2525,6 @@
           [2, 3, 7, 6], [1, 2, 6, 5], [0, 3, 7, 4],
         ];
 
-        // Геометрия центрального икосаэдра (кристалла)
         const phi = (1 + Math.sqrt(5)) / 2;
         const rawIcoVerts = [
           [-1,  phi,  0], [ 1,  phi,  0], [-1, -phi,  0], [ 1, -phi,  0],
@@ -1943,7 +2542,6 @@
           [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1],
         ];
 
-        // Плавающие каркасные 3D-кубы
         const floatingCubes = [
           { ox: -102, oy: -48, oz:  30, size: 28, rx: 0.5, ry: 0.7, vx:  0.007, vy:  0.010, phase: 0.2 },
           { ox: -62,  oy:  74, oz:  45, size: 32, rx: 0.2, ry: 1.1, vx: -0.006, vy:  0.009, phase: 1.7 },
@@ -1952,7 +2550,6 @@
           { ox:  86,  oy:  76, oz:  20, size: 17, rx: 0.3, ry: 0.9, vx:  0.011, vy:  0.009, phase: 5.2 },
         ];
 
-        // Мерцающие пиксельные звёзды
         const particles = Array.from({ length: 56 }, () => ({
           x: (Math.random() - 0.5) * 2,
           y: (Math.random() - 0.5) * 2,
@@ -1985,7 +2582,6 @@
           coordsTag.textContent = `[ X: ${formatCoord(localX)} // Y: ${formatCoord(localY)} ]`;
         }
 
-        // Импульс при клике или тапе внутри области 3D Canvas
         function triggerCanvasImpulse(localX, localY) {
           interaction.spinBoostY += 0.14;
           interaction.spinBoostX += (Math.random() - 0.5) * 0.1;
@@ -2216,7 +2812,6 @@
           const cy = height / 2;
           const scale = Math.min(width, height) / 340;
 
-          // 1. Мерцающие пиксельные звёзды
           particles.forEach((pt) => {
             const px = cx + pt.x * (width * 0.48) - interaction.x * 10 * pt.depth;
             const py = cy + pt.y * (height * 0.48) - interaction.y * 10 * pt.depth;
@@ -2225,20 +2820,16 @@
             ctx.fillRect(Math.round(px), Math.round(py), pt.size, pt.size);
           });
 
-          // 2. Дальние кубы
           floatingCubes.forEach((cube) => {
             if (cube.oz < 0) drawCube(cube, cx, cy, time, scale);
           });
 
-          // 3. Центральный кристалл
           drawCrystal(cx, cy, time, scale);
 
-          // 4. Ближние кубы
           floatingCubes.forEach((cube) => {
             if (cube.oz >= 0) drawCube(cube, cx, cy, time, scale);
           });
 
-          // 5. Энергетические кольца и искры
           drawImpulseEffects();
 
           rafId = requestAnimationFrame(renderFrame);
@@ -2257,7 +2848,6 @@
           }
         }
 
-        // Автопауза вне зоны видимости
         if ('IntersectionObserver' in window) {
           const visObserver = new IntersectionObserver(
             (entries) => {
@@ -2281,7 +2871,6 @@
           }
         });
 
-        // Мышь: параллакс, живые координаты, перетаскивание и импульс по клику
         wrap.addEventListener('mousemove', (e) => {
           const rect = wrap.getBoundingClientRect();
           const localX = e.clientX - rect.left;
@@ -2329,7 +2918,6 @@
           interaction.targetY = 0;
         });
 
-        // Тач-события: вращение и импульс при быстром тапе
         let touchStartX = 0;
         let touchStartY = 0;
         wrap.addEventListener('touchstart', (e) => {
@@ -2382,29 +2970,53 @@
       }
 
       /* =====================================================================
-         6. АККУРАТНЫЙ 3D-НАКЛОН ОБЛОЖКИ «МЕЙ-МЕЙ КЛИКЕР» НА ДЕСКТОПЕ
+         7. 3D-НАКЛОН + 3D-ПЕРЕВОРОТ ОБЛОЖКИ [ ОБЛОЖКА ] / [ QR-КОД ]
+            И 3D-НАКЛОН В МОДАЛЬНОМ ОКНЕ QR-КОДА
          ===================================================================== */
-      function initTeaserCardTilt() {
-        const card = document.getElementById('meimeiTeaserCard');
+      function bindTiltEffect(el, maxDeg) {
         const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-        if (!card || !isFinePointer || REDUCED_MOTION) return;
+        if (!el || !isFinePointer || REDUCED_MOTION) return;
 
-        card.addEventListener('mousemove', (e) => {
-          const rect = card.getBoundingClientRect();
+        el.addEventListener('mousemove', (e) => {
+          const rect = el.getBoundingClientRect();
           const nx = (e.clientX - rect.left) / rect.width - 0.5;
           const ny = (e.clientY - rect.top) / rect.height - 0.5;
-          const rotY = (nx * 9).toFixed(2);
-          const rotX = (-ny * 9).toFixed(2);
-          card.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+          const rotY = (nx * maxDeg).toFixed(2);
+          const rotX = (-ny * maxDeg).toFixed(2);
+          el.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
         });
 
-        card.addEventListener('mouseleave', () => {
-          card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        el.addEventListener('mouseleave', () => {
+          el.style.transform = 'rotateX(0deg) rotateY(0deg)';
         });
       }
 
+      function initCoverFlipAndTilt() {
+        const tiltShell = document.getElementById('meimeiTiltShell');
+        const flipInner = document.getElementById('meimeiFlipInner');
+        const tabCoverBtn = document.getElementById('tabCoverBtn');
+        const tabQrBtn = document.getElementById('tabQrBtn');
+        const qrModalTilt = document.getElementById('qrModalTilt');
+
+        bindTiltEffect(tiltShell, 9);
+        bindTiltEffect(qrModalTilt, 10);
+
+        if (!flipInner || !tabCoverBtn || !tabQrBtn) return;
+
+        function setFlipped(showQr) {
+          flipInner.classList.toggle('is-flipped', showQr);
+          tabCoverBtn.classList.toggle('is-active', !showQr);
+          tabQrBtn.classList.toggle('is-active', showQr);
+          tabCoverBtn.setAttribute('aria-selected', String(!showQr));
+          tabQrBtn.setAttribute('aria-selected', String(showQr));
+        }
+
+        tabCoverBtn.addEventListener('click', () => setFlipped(false));
+        tabQrBtn.addEventListener('click', () => setFlipped(true));
+      }
+
       /* =====================================================================
-         7. ИНИЦИАЛИЗАЦИЯ СЕТКИ 4×2 В РАЗДЕЛЕ «ПОЧЕМУ И КАК?»
+         8. ИНИЦИАЛИЗАЦИЯ СЕТКИ 4×2 В РАЗДЕЛЕ «ПОЧЕМУ И КАК?»
          ===================================================================== */
       function initPixelGrid() {
         const grid = document.getElementById('pixelGrid');
@@ -2467,7 +3079,6 @@
 
         activateTile(0, false);
 
-        // Сброс каскадной задержки после появления секции для мгновенного отклика
         const aboutSection = document.getElementById('about');
         if (aboutSection && 'MutationObserver' in window) {
           const obs = new MutationObserver(() => {
@@ -2485,15 +3096,15 @@
       }
 
       /* =====================================================================
-         8. УПРАВЛЕНИЕ ПОЛНОЭКРАННЫМ МЕНЮ И ВСЕМИ МОДАЛЬНЫМИ ОКНАМИ
-            + Декодирование ссылок меню при открытии и наведении
-            + Анимация 0% -> 95% в gameModal
+         9. УПРАВЛЕНИЕ ПОЛНОЭКРАННЫМ МЕНЮ И ВСЕМИ МОДАЛЬНЫМИ ОКНАМИ
+            + Декодирование ссылок меню
+            + Анимация шкалы 0% -> 100% в gameModal
          ===================================================================== */
       function initOverlays() {
         const menuOverlay = document.getElementById('menuOverlay');
         const menuOpenBtn = document.getElementById('menuOpenBtn');
         const menuCloseBtn = document.getElementById('menuCloseBtn');
-        const modals = document.querySelectorAll('#gameModal, #manifestoModal, #contactModal, #miscModal');
+        const modals = document.querySelectorAll('#gameModal, #qrModal, #manifestoModal, #contactModal, #miscModal');
         const modalFill = document.getElementById('modalProgressFill');
         const modalValue = document.getElementById('modalProgressValue');
         let progressRaf = null;
@@ -2503,8 +3114,8 @@
           if (progressRaf) cancelAnimationFrame(progressRaf);
 
           if (REDUCED_MOTION) {
-            modalFill.style.width = '95%';
-            modalValue.textContent = '95%';
+            modalFill.style.width = '100%';
+            modalValue.textContent = '100%';
             return;
           }
 
@@ -2515,7 +3126,7 @@
 
           modalFill.style.transition = 'width 0.85s cubic-bezier(0.16, 1, 0.3, 1)';
           requestAnimationFrame(() => {
-            modalFill.style.width = '95%';
+            modalFill.style.width = '100%';
           });
 
           const start = performance.now();
@@ -2523,11 +3134,11 @@
           function step(now) {
             const t = Math.min(1, (now - start) / duration);
             const eased = 1 - Math.pow(1 - t, 3);
-            modalValue.textContent = `${Math.round(eased * 95)}%`;
+            modalValue.textContent = `${Math.round(eased * 100)}%`;
             if (t < 1) {
               progressRaf = requestAnimationFrame(step);
             } else {
-              modalValue.textContent = '95%';
+              modalValue.textContent = '100%';
               progressRaf = null;
             }
           }
@@ -2584,7 +3195,6 @@
         if (menuOpenBtn) menuOpenBtn.addEventListener('click', openMenu);
         if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeMenu);
 
-        // Декодирование ссылок в полноэкранном меню при наведении мышью
         document.querySelectorAll('.menu-nav-link').forEach((link) => {
           const labelSpan = link.querySelector('[data-menu-decode]');
           if (labelSpan) {
@@ -2594,10 +3204,6 @@
             });
           }
           link.addEventListener('click', closeMenu);
-        });
-
-        document.querySelectorAll('.menu-action-close').forEach((el) => {
-          el.addEventListener('click', closeMenu);
         });
 
         document.querySelectorAll('[data-open-modal]').forEach((trigger) => {
@@ -2632,69 +3238,80 @@
       }
 
       /* =====================================================================
-         9. КОПИРОВАНИЕ ПОЧТЫ В БУФЕР ОБМЕНА + TOAST-УВЕДОМЛЕНИЕ
+         10. КОПИРОВАНИЕ ПОЧТЫ И ССЫЛКИ RUSTORE В БУФЕР ОБМЕНА
          ===================================================================== */
       function initClipboard() {
-        function copyEmailAddress() {
-          try {
-            const tempInput = document.createElement('textarea');
-            tempInput.value = CONTACT_EMAIL;
-            tempInput.setAttribute('readonly', '');
-            tempInput.style.position = 'fixed';
-            tempInput.style.top = '-9999px';
-            tempInput.style.left = '-9999px';
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            tempInput.setSelectionRange(0, tempInput.value.length);
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast(`ПОЧТА СКОПИРОВАНА: ${CONTACT_EMAIL}`);
-          } catch (err) {
-            showToast(`ПОЧТА: ${CONTACT_EMAIL}`);
-          }
-        }
-
         document.querySelectorAll('[data-copy-email]').forEach((el) => {
-          el.addEventListener('click', copyEmailAddress);
+          el.addEventListener('click', () => {
+            copyTextReliable(CONTACT_EMAIL, `ПОЧТА СКОПИРОВАНА: ${CONTACT_EMAIL}`);
+          });
+        });
+
+        document.querySelectorAll('[data-copy-rustore]').forEach((el) => {
+          el.addEventListener('click', () => {
+            copyTextReliable(RUSTORE_URL, 'ССЫЛКА RUSTORE СКОПИРОВАНА');
+          });
         });
       }
 
       /* =====================================================================
-         10. ПОЯВЛЕНИЕ СЕКЦИЙ, ПРОРИСОВКА ПУНКТИРОВ И СЧЁТЧИК 0% -> 95%
+         11. ПОЯВЛЕНИЕ СЕКЦИЙ, ПРОРИСОВКА ПУНКТИРОВ, СЧЁТЧИКИ (9, 1, 95%)
+             + Праздничный салют при первом появлении блока релиза
          ===================================================================== */
+      function animateCounter(el, target, suffix, duration) {
+        if (!el) return;
+        if (REDUCED_MOTION) {
+          el.textContent = `${target}${suffix}`;
+          return;
+        }
+        const start = performance.now();
+        function tick(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = `${Math.round(eased * target)}${suffix}`;
+          if (t < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            el.textContent = `${target}${suffix}`;
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
       function initScrollRevealAndCounters() {
         const revealEls = document.querySelectorAll('.reveal, .dashed-divider');
-        const metricEl = document.getElementById('optCountMetric');
-        let counterAnimated = false;
+        const optEl = document.getElementById('optCountMetric');
+        const gamesEl = document.getElementById('gamesCountMetric');
+        const modDaysEl = document.getElementById('modDaysCounter');
 
-        function animateMetricCount() {
-          if (!metricEl || counterAnimated) return;
-          counterAnimated = true;
+        let contactsAnimated = false;
+        let releaseCelebrated = false;
 
-          const target = parseInt(metricEl.getAttribute('data-count-target') || '95', 10);
-          if (REDUCED_MOTION) {
-            metricEl.textContent = `${target}%`;
-            return;
+        function runContactsCounters() {
+          if (contactsAnimated) return;
+          contactsAnimated = true;
+          animateCounter(optEl, 95, '%', 1100);
+          animateCounter(gamesEl, 1, '', 550);
+        }
+
+        function runReleaseCelebration(sectionEl) {
+          if (releaseCelebrated) return;
+          releaseCelebrated = true;
+          animateCounter(modDaysEl, 9, '', 800);
+
+          if (!REDUCED_MOTION && sectionEl) {
+            const rect = sectionEl.getBoundingClientRect();
+            const burstX = Math.min(window.innerWidth * 0.65, Math.max(window.innerWidth * 0.35, rect.left + rect.width * 0.5));
+            const burstY = Math.min(window.innerHeight * 0.65, Math.max(120, rect.top + 140));
+            setTimeout(() => {
+              spawnCelebrationBurst(burstX, burstY);
+            }, 260);
           }
-
-          const start = performance.now();
-          const duration = 1100;
-          function tick(now) {
-            const t = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - t, 3);
-            metricEl.textContent = `${Math.round(eased * target)}%`;
-            if (t < 1) {
-              requestAnimationFrame(tick);
-            } else {
-              metricEl.textContent = `${target}%`;
-            }
-          }
-          requestAnimationFrame(tick);
         }
 
         if (!('IntersectionObserver' in window)) {
           revealEls.forEach((el) => el.classList.add('is-visible'));
-          animateMetricCount();
+          runContactsCounters();
           return;
         }
 
@@ -2704,13 +3321,15 @@
               if (entry.isIntersecting) {
                 entry.target.classList.add('is-visible');
                 if (entry.target.id === 'contacts') {
-                  animateMetricCount();
+                  runContactsCounters();
+                } else if (entry.target.id === 'meimei-clicker') {
+                  runReleaseCelebration(entry.target);
                 }
                 revealObserver.unobserve(entry.target);
               }
             });
           },
-          { threshold: 0.08 }
+          { threshold: 0.12 }
         );
 
         revealEls.forEach((el) => revealObserver.observe(el));
@@ -2722,10 +3341,11 @@
       window.onload = function () {
         try {
           initGlobalClickEffects();
+          initQrFallbacks();
           initScrollProgress();
           initHeroHeadingAnimation();
           initHeroCanvas();
-          initTeaserCardTilt();
+          initCoverFlipAndTilt();
           initPixelGrid();
           initOverlays();
           initClipboard();
