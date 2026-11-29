@@ -418,7 +418,7 @@
       background-color: #0e0e0e;
     }
 
-    /* Анимация лазерного луча QR-сканера */
+    /* Анимация лазерного луча QR-сканера (для RuStore QR) */
     @keyframes qrLaserScan {
       0% { top: 6%; opacity: 0.45; }
       15% { opacity: 1; }
@@ -591,6 +591,7 @@
     #menuOverlay.is-open .menu-nav-link:nth-child(2) { transition-delay: 100ms; }
     #menuOverlay.is-open .menu-nav-link:nth-child(3) { transition-delay: 160ms; }
     #menuOverlay.is-open .menu-nav-link:nth-child(4) { transition-delay: 220ms; }
+    #menuOverlay.is-open .menu-nav-link:nth-child(5) { transition-delay: 280ms; }
 
     /* Пиксельный toast-баннер */
     .pixel-toast {
@@ -674,28 +675,51 @@
         <span class="inline-block w-2.5 h-2.5 bg-white blink-pixel" aria-hidden="true"></span>
       </a>
 
-      <!-- Правая часть: подпись MENU и чёткий 3-полосный бургер -->
-      <button
-        id="menuOpenBtn"
-        type="button"
-        aria-label="Открыть навигационное меню"
-        aria-expanded="false"
-        class="inline-flex items-center gap-3.5 py-2.5 px-2 -mr-2 text-xs font-mono uppercase tracking-[0.22em] text-[#cccccc] hover:text-white active:translate-y-[1px] transition-all group"
-      >
-        <span>MENU</span>
-        <span class="flex flex-col justify-between w-6 h-4" aria-hidden="true">
-          <span class="block h-[2px] w-full bg-white transition-transform duration-150 group-hover:translate-x-0.5"></span>
-          <span class="block h-[2px] w-full bg-white"></span>
-          <span class="block h-[2px] w-full bg-white transition-transform duration-150 group-hover:-translate-x-0.5"></span>
-        </span>
-      </button>
+      <!-- Правая часть: компактная кнопка поддержки разработчика + MENU -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <button
+          type="button"
+          data-open-modal="supportModal"
+          aria-label="Поддержать разработчика"
+          title="Поддержать разработчика (CloudTips)"
+          class="inline-flex items-center gap-2 py-2 px-2.5 sm:px-3.5 border border-[#262626] hover:border-white bg-[#0a0a0a] hover:bg-[#0e0e0e] text-[11px] font-mono uppercase tracking-[0.16em] text-[#cccccc] hover:text-white active:translate-y-[1px] transition-all"
+        >
+          <!-- Монохромная SVG-иконка купюр (по мотивам 1000172099.jpg) -->
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M9.5 11.5L23.5 6.8C24.3 6.5 25.1 7 25.3 7.8L26.2 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M5.5 13L26.2 9.4C27.1 9.2 27.9 9.8 28 10.7L28.4 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="3" y="13" width="26" height="14" rx="2" stroke="currentColor" stroke-width="1.8" />
+            <path d="M6 16.5C7.1 16.5 8 15.6 8 14.5M26 16.5C24.9 16.5 24 15.6 24 14.5M6 23.5C7.1 23.5 8 24.4 8 25.5M26 23.5C24.9 23.5 24 24.4 24 25.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            <circle cx="8" cy="20" r="1.2" stroke="currentColor" stroke-width="1.4" />
+            <circle cx="24" cy="20" r="1.2" stroke="currentColor" stroke-width="1.4" />
+            <circle cx="16" cy="20" r="4.6" stroke="currentColor" stroke-width="1.6" />
+            <path d="M16 17.2V22.8M17.5 18.4C17.2 18 16.6 17.8 16 17.8C15.1 17.8 14.6 18.3 14.6 18.9C14.6 19.6 15.3 19.8 16 20C16.8 20.2 17.4 20.5 17.4 21.2C17.4 21.8 16.8 22.2 16 22.2C15.3 22.2 14.8 22 14.5 21.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="hidden sm:inline">ПОДДЕРЖАТЬ</span>
+        </button>
+
+        <button
+          id="menuOpenBtn"
+          type="button"
+          aria-label="Открыть навигационное меню"
+          aria-expanded="false"
+          class="inline-flex items-center gap-3.5 py-2.5 px-2 -mr-2 text-xs font-mono uppercase tracking-[0.22em] text-[#cccccc] hover:text-white active:translate-y-[1px] transition-all group"
+        >
+          <span>MENU</span>
+          <span class="flex flex-col justify-between w-6 h-4" aria-hidden="true">
+            <span class="block h-[2px] w-full bg-white transition-transform duration-150 group-hover:translate-x-0.5"></span>
+            <span class="block h-[2px] w-full bg-white"></span>
+            <span class="block h-[2px] w-full bg-white transition-transform duration-150 group-hover:-translate-x-0.5"></span>
+          </span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Полноэкранное тёмное меню навигации -->
   <div
     id="menuOverlay"
-    class="overlay-shell fixed inset-0 z-50 bg-[#050505]/98 backdrop-blur-md flex flex-col justify-between p-6 sm:p-10"
+    class="overlay-shell fixed inset-0 z-50 bg-[#050505]/98 backdrop-blur-md flex flex-col justify-between p-6 sm:p-10 overflow-y-auto"
     role="dialog"
     aria-modal="true"
     aria-label="Меню навигации TOOCHKA"
@@ -717,7 +741,7 @@
     </div>
 
     <!-- Ссылки на разделы сайта (увеличенный вертикальный интервал для MinecraftRus) -->
-    <nav class="max-w-6xl w-full mx-auto my-auto py-8 flex flex-col gap-6 sm:gap-8">
+    <nav class="max-w-6xl w-full mx-auto my-auto py-8 flex flex-col gap-5 sm:gap-7">
       <a href="#hero" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit py-1">
         <span class="text-xs font-mono text-[#555555]">01</span>
         <span data-menu-decode="ГЛАВНАЯ" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.75] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">ГЛАВНАЯ</span>
@@ -734,6 +758,10 @@
         <span class="text-xs font-mono text-[#555555]">04</span>
         <span data-menu-decode="КОНТАКТЫ" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.75] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">КОНТАКТЫ</span>
       </a>
+      <a href="#support" class="menu-nav-link group inline-flex items-baseline gap-4 w-fit py-1">
+        <span class="text-xs font-mono text-[#555555]">05</span>
+        <span data-menu-decode="ПОДДЕРЖКА" class="font-pixel text-lg sm:text-2xl md:text-3xl leading-[1.75] text-[#cccccc] group-hover:text-white group-hover:translate-x-2 transition-all">ПОДДЕРЖКА</span>
+      </a>
     </nav>
 
     <!-- Нижняя строка меню с прямыми ссылками -->
@@ -741,6 +769,7 @@
       <span class="tracking-[0.14em] uppercase">TOOCHKA.FUN // MONOCHROME INDIE PROJECTS</span>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2.5">
         <a href="https://www.rustore.ru/catalog/app/com.meimei.clicker" target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#cccccc] underline underline-offset-4">RuStore (Мей-Мей кликер)</a>
+        <a href="https://pay.cloudtips.ru/p/4f9976c6" target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#cccccc] underline underline-offset-4">Поддержать (CloudTips)</a>
         <a href="https://www.youtube.com/@toochka_0o0" target="_blank" rel="noopener noreferrer" class="hover:text-white underline underline-offset-4">YouTube (@toochka_0o0)</a>
         <a href="https://www.tiktok.com/@toochka_0o0" target="_blank" rel="noopener noreferrer" class="hover:text-white underline underline-offset-4">TikTok (@toochka_0o0)</a>
         <button type="button" data-copy-email class="hover:text-white underline underline-offset-4">support@toochka.fun</button>
@@ -784,7 +813,7 @@
             Делаем понятные, лёгкие и честные игры и проекты без лишнего шума.
           </p>
 
-          <!-- Ряд кнопок: СМОТРЕТЬ ПРОЕКТ + СКАЧАТЬ В RUSTORE -->
+          <!-- Ряд кнопок: СКАЧАТЬ В RUSTORE + СМОТРЕТЬ ПРОЕКТ -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
             <a
               href="https://www.rustore.ru/catalog/app/com.meimei.clicker"
@@ -1334,11 +1363,181 @@
       </div>
     </section>
 
-    <!-- Пунктирный разделитель -->
+    <!-- Пунктирный разделитель перед секцией поддержки -->
     <div class="dashed-divider"></div>
 
     <!-- ===================================================================== -->
-    <!-- 5. НИЖНЯЯ СТРОКА МЕТРИК И СОЦСЕТЕЙ (4 КОЛОНКИ, КРУПНЫЕ В MINECRAFTRUS)-->
+    <!-- 5. СЕКЦИЯ «ПОДДЕРЖКА РАЗРАБОТЧИКА» (CLOUDTIPS + СТАТИЧНЫЙ QR)         -->
+    <!-- ===================================================================== -->
+    <section id="support" class="py-16 sm:py-24 reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Левая колонка: подпись, заголовок, честный текст, теги и кнопки -->
+        <div class="lg:col-span-7 flex flex-col items-start stagger-item" style="--stagger: 0;">
+          <!-- Верхняя техническая подпись с монохромной иконкой купюр -->
+          <div class="inline-flex items-center gap-2.5 text-[11px] uppercase tracking-[0.2em] text-[#888888] mb-3.5">
+            <svg class="w-4 h-4 text-white shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M9.5 11.5L23.5 6.8C24.3 6.5 25.1 7 25.3 7.8L26.2 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M5.5 13L26.2 9.4C27.1 9.2 27.9 9.8 28 10.7L28.4 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="3" y="13" width="26" height="14" rx="2" stroke="currentColor" stroke-width="1.8" />
+              <path d="M6 16.5C7.1 16.5 8 15.6 8 14.5M26 16.5C24.9 16.5 24 15.6 24 14.5M6 23.5C7.1 23.5 8 24.4 8 25.5M26 23.5C24.9 23.5 24 24.4 24 25.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+              <circle cx="8" cy="20" r="1.2" stroke="currentColor" stroke-width="1.4" />
+              <circle cx="24" cy="20" r="1.2" stroke="currentColor" stroke-width="1.4" />
+              <circle cx="16" cy="20" r="4.6" stroke="currentColor" stroke-width="1.6" />
+              <path d="M16 17.2V22.8M17.5 18.4C17.2 18 16.6 17.8 16 17.8C15.1 17.8 14.6 18.3 14.6 18.9C14.6 19.6 15.3 19.8 16 20C16.8 20.2 17.4 20.5 17.4 21.2C17.4 21.8 16.8 22.2 16 22.2C15.3 22.2 14.8 22 14.5 21.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>SUPPORT // CLOUDTIPS</span>
+          </div>
+
+          <!-- Пиксельный заголовок -->
+          <h2 class="font-pixel text-xl sm:text-2xl lg:text-[26px] leading-[1.75] uppercase tracking-[0.06em] text-white">
+            ПОДДЕРЖКА РАЗРАБОТЧИКА
+          </h2>
+          <div class="w-9 h-[2px] bg-white mt-3.5 mb-6"></div>
+
+          <!-- Живой честный текст -->
+          <p class="text-sm sm:text-base text-[#888888] leading-relaxed max-w-xl mb-6">
+            Все игры и проекты выходят бесплатно — без рекламы, доната и скрытых подписок. Если тебе нравится то, что я делаю, можно поддержать разработку и выход новых игр любой суммой через CloudTips.
+          </p>
+
+          <!-- Три компактных монохромных тега -->
+          <div class="flex flex-wrap items-center gap-2.5 mb-8">
+            <span class="border border-[#262626] bg-[#0a0a0a] text-[10px] uppercase tracking-[0.16em] text-[#cccccc] px-3 py-1.5">
+              БЕЗ РЕКЛАМЫ
+            </span>
+            <span class="border border-[#262626] bg-[#0a0a0a] text-[10px] uppercase tracking-[0.16em] text-[#cccccc] px-3 py-1.5">
+              НА НОВЫЕ ИГРЫ
+            </span>
+            <span class="border border-[#262626] bg-[#0a0a0a] text-[10px] uppercase tracking-[0.16em] text-[#cccccc] px-3 py-1.5">
+              ЛЮБАЯ СУММА
+            </span>
+          </div>
+
+          <!-- Кнопки действий -->
+          <div class="flex flex-wrap items-center gap-3.5 sm:gap-4 w-full sm:w-auto">
+            <a
+              href="https://pay.cloudtips.ru/p/4f9976c6"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-celebrate-burst
+              class="btn-solid inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] w-full sm:w-auto"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M9.5 11.5L23.5 6.8C24.3 6.5 25.1 7 25.3 7.8L26.2 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M5.5 13L26.2 9.4C27.1 9.2 27.9 9.8 28 10.7L28.4 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="3" y="13" width="26" height="14" rx="2" stroke="currentColor" stroke-width="1.8" />
+                <path d="M6 16.5C7.1 16.5 8 15.6 8 14.5M26 16.5C24.9 16.5 24 15.6 24 14.5M6 23.5C7.1 23.5 8 24.4 8 25.5M26 23.5C24.9 23.5 24 24.4 24 25.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                <circle cx="8" cy="20" r="1.2" stroke="currentColor" stroke-width="1.4" />
+                <circle cx="24" cy="20" r="1.2" stroke="currentColor" stroke-width="1.4" />
+                <circle cx="16" cy="20" r="4.6" stroke="currentColor" stroke-width="1.6" />
+                <path d="M16 17.2V22.8M17.5 18.4C17.2 18 16.6 17.8 16 17.8C15.1 17.8 14.6 18.3 14.6 18.9C14.6 19.6 15.3 19.8 16 20C16.8 20.2 17.4 20.5 17.4 21.2C17.4 21.8 16.8 22.2 16 22.2C15.3 22.2 14.8 22 14.5 21.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>ПОДДЕРЖАТЬ</span>
+              <span class="arrow-kick" aria-hidden="true">↗</span>
+            </a>
+
+            <button
+              type="button"
+              data-open-modal="supportModal"
+              data-celebrate-burst
+              class="btn-ghost inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-xs uppercase tracking-[0.16em] w-full sm:w-auto"
+            >
+              <svg class="pixel-crisp w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="1" y="1" width="5" height="5" />
+                <rect x="2" y="2" width="3" height="3" fill="#050505" />
+                <rect x="3" y="3" width="1" height="1" />
+                <rect x="10" y="1" width="5" height="5" />
+                <rect x="11" y="2" width="3" height="3" fill="#050505" />
+                <rect x="12" y="3" width="1" height="1" />
+                <rect x="1" y="10" width="5" height="5" />
+                <rect x="2" y="11" width="3" height="3" fill="#050505" />
+                <rect x="3" y="12" width="1" height="1" />
+                <rect x="8" y="8" width="2" height="2" />
+                <rect x="11" y="8" width="2" height="2" />
+                <rect x="13" y="10" width="2" height="2" />
+                <rect x="8" y="12" width="3" height="3" />
+                <rect x="12" y="13" width="3" height="2" />
+              </svg>
+              <span>QR-КОД</span>
+            </button>
+
+            <button
+              type="button"
+              data-copy-donate
+              class="text-xs uppercase tracking-[0.16em] text-[#888888] hover:text-white active:translate-y-[1px] underline underline-offset-8 decoration-[#555555] hover:decoration-white transition-all py-2 px-1"
+            >
+              КОПИРОВАТЬ ССЫЛКУ
+            </button>
+          </div>
+        </div>
+
+        <!-- Правая колонка: строгая монохромная карточка поддержки со статичным QR-кодом CloudTips -->
+        <div class="lg:col-span-5 w-full stagger-item" style="--stagger: 2;">
+          <div class="border border-[#262626] hover:border-[#666666] transition-colors bg-[#0a0a0a] p-5 sm:p-6 flex flex-col items-center gap-5">
+            <!-- Верхняя строка карточки -->
+            <div class="w-full flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.18em] text-[#888888]">
+              <span class="inline-flex items-center gap-2 text-white">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M9.5 11.5L23.5 6.8C24.3 6.5 25.1 7 25.3 7.8L26.2 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M5.5 13L26.2 9.4C27.1 9.2 27.9 9.8 28 10.7L28.4 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="3" y="13" width="26" height="14" rx="2" stroke="currentColor" stroke-width="1.8" />
+                  <circle cx="8" cy="20" r="1.2" stroke="currentColor" stroke-width="1.4" />
+                  <circle cx="24" cy="20" r="1.2" stroke="currentColor" stroke-width="1.4" />
+                  <circle cx="16" cy="20" r="4.6" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M16 17.2V22.8M17.5 18.4C17.2 18 16.6 17.8 16 17.8C15.1 17.8 14.6 18.3 14.6 18.9C14.6 19.6 15.3 19.8 16 20C16.8 20.2 17.4 20.5 17.4 21.2C17.4 21.8 16.8 22.2 16 22.2C15.3 22.2 14.8 22 14.5 21.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>CLOUDTIPS // QR</span>
+              </span>
+
+              <button
+                type="button"
+                data-open-modal="supportModal"
+                class="text-[#cccccc] hover:text-white underline underline-offset-4 transition-colors"
+              >
+                НА ВЕСЬ ЭКРАН ↗
+              </button>
+            </div>
+
+            <!-- Статичный контрастный белый квадрат с QR-кодом CloudTips (БЕЗ лазерного сканера) -->
+            <div class="border border-[#262626] bg-[#050505] p-3">
+              <div class="relative w-[196px] h-[196px] sm:w-[216px] sm:h-[216px] bg-white p-3 flex items-center justify-center">
+                <img
+                  src="donate-qr.png"
+                  alt="QR-код поддержки разработчика CloudTips"
+                  data-donate-qr-img
+                  class="w-full h-full object-contain block"
+                />
+                <!-- Скрытый монохромный значок CloudTips по центру (включается только при API-фоллбеке) -->
+                <div data-donate-qr-center-badge class="hidden pointer-events-none absolute inset-0 items-center justify-center">
+                  <svg class="w-11 h-11" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="20" cy="20" r="18" fill="#050505" stroke="#ffffff" stroke-width="3" />
+                    <path d="M12.2 24.2L19.4 17" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" />
+                    <path d="M20.6 23L27.8 15.8" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Нижняя строка карточки -->
+            <div class="w-full pt-3.5 border-t border-dashed border-[#262626] flex items-center justify-between gap-3 text-[10px] sm:text-[11px]">
+              <span class="text-[#888888] truncate">pay.cloudtips.ru/p/4f9976c6</span>
+              <button
+                type="button"
+                data-copy-donate
+                class="text-white hover:text-[#cccccc] uppercase tracking-[0.14em] underline underline-offset-4 shrink-0 transition-colors"
+              >
+                КОПИРОВАТЬ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Пунктирный разделитель перед блоком метрик и соцсетей -->
+    <div class="dashed-divider"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 6. НИЖНЯЯ СТРОКА МЕТРИК И СОЦСЕТЕЙ (4 КОЛОНКИ, КРУПНЫЕ В MINECRAFTRUS)-->
     <!-- ===================================================================== -->
     <section id="contacts" class="py-14 sm:py-20 reveal">
       <div class="grid grid-cols-2 lg:grid-cols-4 border border-[#1a1a1a] lg:border-0 lg:divide-x lg:divide-[#262626]">
@@ -1452,17 +1651,20 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- 6. ФУТЕР (3-ЧАСТНАЯ НИЖНЯЯ СТРОКА С КНОПКОЙ «ПРОЧЕЕ»)                   -->
+  <!-- 7. ФУТЕР (3-ЧАСТНАЯ НИЖНЯЯ СТРОКА С «ПОДДЕРЖКА» И «CLOUDTIPS»)          -->
   <!-- ======================================================================= -->
   <footer class="max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-10">
     <div class="flex flex-col md:flex-row items-center justify-between gap-5 text-[11px] uppercase tracking-[0.14em] text-[#888888]">
-      <!-- Левая часть: ИГРА · О НАС · КОНТАКТЫ · ПРОЧЕЕ -->
+      <!-- Левая часть: ИГРА · О НАС · ПОДДЕРЖКА · КОНТАКТЫ · ПРОЧЕЕ -->
       <div class="flex flex-wrap items-center justify-center gap-5">
         <a href="#meimei-clicker" class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors">
           ИГРА
         </a>
         <a href="#about" class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors">
           О НАС
+        </a>
+        <a href="#support" class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors">
+          ПОДДЕРЖКА
         </a>
         <button
           type="button"
@@ -1494,7 +1696,7 @@
       </div>
 
       <!-- Правая часть: внешние ссылки -->
-      <div class="flex items-center gap-5">
+      <div class="flex flex-wrap items-center justify-center gap-5">
         <a href="https://www.youtube.com/@toochka_0o0" target="_blank" rel="noopener noreferrer" class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors">
           YOUTUBE
         </a>
@@ -1508,6 +1710,14 @@
           class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors"
         >
           RUSTORE
+        </a>
+        <a
+          href="https://pay.cloudtips.ru/p/4f9976c6"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-white underline underline-offset-4 decoration-[#444444] hover:decoration-white transition-colors"
+        >
+          CLOUDTIPS
         </a>
       </div>
     </div>
@@ -1738,7 +1948,100 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- МОДАЛЬНОЕ ОКНО 3: МАНИФЕСТ И ПРИНЦИПЫ TOOCHKA                           -->
+  <!-- МОДАЛЬНОЕ ОКНО 3: ПОДДЕРЖКА РАЗРАБОТЧИКА (СТАТИЧНЫЙ QR CLOUDTIPS)       -->
+  <!-- ======================================================================= -->
+  <div
+    id="supportModal"
+    class="overlay-shell fixed inset-0 z-50 bg-black/88 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="supportModalTitle"
+  >
+    <div class="modal-panel w-full max-w-md border border-white bg-[#0a0a0a] p-6 sm:p-8 relative shadow-[0_0_45px_rgba(255,255,255,0.1)] my-auto">
+      <button
+        type="button"
+        data-close-modal
+        aria-label="Закрыть окно поддержки"
+        class="absolute top-4 right-4 w-9 h-9 border border-[#262626] hover:border-white text-[#888888] hover:text-white active:translate-y-[1px] text-lg flex items-center justify-center transition-all"
+      >
+        ×
+      </button>
+
+      <!-- Подпись с иконкой купюр -->
+      <div class="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#888888] mb-2.5">
+        <svg class="w-4 h-4 text-white shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M9.5 11.5L23.5 6.8C24.3 6.5 25.1 7 25.3 7.8L26.2 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M5.5 13L26.2 9.4C27.1 9.2 27.9 9.8 28 10.7L28.4 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="3" y="13" width="26" height="14" rx="2" stroke="currentColor" stroke-width="1.8" />
+          <path d="M6 16.5C7.1 16.5 8 15.6 8 14.5M26 16.5C24.9 16.5 24 15.6 24 14.5M6 23.5C7.1 23.5 8 24.4 8 25.5M26 23.5C24.9 23.5 24 24.4 24 25.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+          <circle cx="8" cy="20" r="1.2" stroke="currentColor" stroke-width="1.4" />
+          <circle cx="24" cy="20" r="1.2" stroke="currentColor" stroke-width="1.4" />
+          <circle cx="16" cy="20" r="4.6" stroke="currentColor" stroke-width="1.6" />
+          <path d="M16 17.2V22.8M17.5 18.4C17.2 18 16.6 17.8 16 17.8C15.1 17.8 14.6 18.3 14.6 18.9C14.6 19.6 15.3 19.8 16 20C16.8 20.2 17.4 20.5 17.4 21.2C17.4 21.8 16.8 22.2 16 22.2C15.3 22.2 14.8 22 14.5 21.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>TOOCHKA // CLOUDTIPS</span>
+      </div>
+
+      <h3 id="supportModalTitle" class="font-pixel text-base sm:text-lg leading-[1.75] uppercase tracking-[0.06em] text-white">
+        ПОДДЕРЖАТЬ
+      </h3>
+      <div class="w-8 h-[2px] bg-white mt-2.5 mb-4"></div>
+
+      <p class="text-xs text-[#aaaaaa] leading-relaxed mb-5">
+        Спасибо за поддержку! Наведи камеру на QR-код или перейди по ссылке CloudTips — это помогает делать новые бесплатные игры.
+      </p>
+
+      <!-- Крупный статичный QR-код на белом фоне БЕЗ лазерной анимации -->
+      <div class="flex flex-col items-center justify-center mb-5">
+        <div class="border border-[#262626] bg-[#050505] p-3.5">
+          <div class="relative w-[220px] h-[220px] sm:w-[244px] sm:h-[244px] bg-white p-3 flex items-center justify-center">
+            <img
+              src="donate-qr.png"
+              alt="QR-код поддержки разработчика CloudTips"
+              data-donate-qr-img
+              class="w-full h-full object-contain block"
+            />
+            <!-- Запасной центральный значок CloudTips поверх API-фоллбека -->
+            <div data-donate-qr-center-badge class="hidden pointer-events-none absolute inset-0 items-center justify-center">
+              <svg class="w-12 h-12" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="20" cy="20" r="18" fill="#050505" stroke="#ffffff" stroke-width="3" />
+                <path d="M12.2 24.2L19.4 17" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" />
+                <path d="M20.6 23L27.8 15.8" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Строка со ссылкой CloudTips -->
+      <div class="border border-[#262626] bg-[#050505] px-3 py-2 text-[10px] text-[#888888] text-center truncate mb-4">
+        pay.cloudtips.ru/p/4f9976c6
+      </div>
+
+      <!-- Кнопки действий -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button
+          type="button"
+          data-copy-donate
+          class="btn-ghost flex-1 py-3 px-3 text-xs uppercase tracking-[0.12em]"
+        >
+          <span>СКОПИРОВАТЬ ССЫЛКУ</span>
+        </button>
+        <a
+          href="https://pay.cloudtips.ru/p/4f9976c6"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-celebrate-burst
+          class="btn-solid flex-1 py-3 px-3 text-center text-xs font-semibold uppercase tracking-[0.12em]"
+        >
+          <span>ОТКРЫТЬ CLOUDTIPS <span class="arrow-kick">↗</span></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО 4: МАНИФЕСТ И ПРИНЦИПЫ TOOCHKA                           -->
   <!-- ======================================================================= -->
   <div
     id="manifestoModal"
@@ -1794,7 +2097,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- МОДАЛЬНОЕ ОКНО 4: КОНТАКТЫ И ПРЯМАЯ СВЯЗЬ                               -->
+  <!-- МОДАЛЬНОЕ ОКНО 5: КОНТАКТЫ И ПРЯМАЯ СВЯЗЬ                               -->
   <!-- ======================================================================= -->
   <div
     id="contactModal"
@@ -1868,7 +2171,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- МОДАЛЬНОЕ ОКНО 5: ПРОЧЕЕ (TOOCHKA — ВЫДУМАННЫЙ ПСЕВДОНИМ)               -->
+  <!-- МОДАЛЬНОЕ ОКНО 6: ПРОЧЕЕ (TOOCHKA — ВЫДУМАННЫЙ ПСЕВДОНИМ)               -->
   <!-- ======================================================================= -->
   <div
     id="miscModal"
@@ -1941,9 +2244,13 @@
 
       const CONTACT_EMAIL = 'support@toochka.fun';
       const RUSTORE_URL = 'https://www.rustore.ru/catalog/app/com.meimei.clicker';
+      const DONATE_URL = 'https://pay.cloudtips.ru/p/4f9976c6';
       const QR_FALLBACK_URL =
         'https://api.qrserver.com/v1/create-qr-code/?size=320x320&ecc=H&margin=10&data=' +
         encodeURIComponent(RUSTORE_URL);
+      const DONATE_QR_FALLBACK_URL =
+        'https://api.qrserver.com/v1/create-qr-code/?size=320x320&ecc=H&margin=10&data=' +
+        encodeURIComponent(DONATE_URL);
       const SCRAMBLE_GLYPHS = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ01#/_+';
       const REDUCED_MOTION =
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2189,7 +2496,7 @@
           spawnClickBurst(e.clientX, e.clientY);
         }, { passive: true });
 
-        // Праздничный всплеск на кнопках релиза и QR-кода
+        // Праздничный всплеск на кнопках релиза, поддержки и QR-кода
         document.querySelectorAll('[data-celebrate-burst]').forEach((el) => {
           el.addEventListener('click', (e) => {
             const rect = el.getBoundingClientRect();
@@ -2204,9 +2511,12 @@
       }
 
       /* =====================================================================
-         2. НАДЁЖНЫЙ ФОЛЛБЕК QR-КОДА (qr.jpg -> рабочий API QR с лого RuStore)
+         2. НАДЁЖНЫЙ ФОЛЛБЕК QR-КОДОВ:
+            - RuStore: qr.jpg -> рабочий API QR с лого RuStore
+            - CloudTips: donate-qr.png -> 1000172100.png -> API QR с лого CloudTips
          ===================================================================== */
       function initQrFallbacks() {
+        // Фоллбек для QR-кода RuStore
         document.querySelectorAll('[data-qr-img]').forEach((img) => {
           function applyFallback() {
             if (img.dataset.qrFallbackApplied === '1') return;
@@ -2227,6 +2537,35 @@
           img.addEventListener('error', applyFallback);
           if (img.complete && img.naturalWidth === 0) {
             applyFallback();
+          }
+        });
+
+        // Цепочка подгрузки для QR-кода CloudTips: donate-qr.png -> 1000172100.png -> DONATE_QR_FALLBACK_URL
+        document.querySelectorAll('[data-donate-qr-img]').forEach((img) => {
+          const sources = ['donate-qr.png', '1000172100.png', DONATE_QR_FALLBACK_URL];
+          let step = 0;
+
+          function handleDonateQrError() {
+            step += 1;
+            if (step >= sources.length) return;
+            img.src = sources[step];
+
+            // При переходе на API-фоллбек показываем монохромный кружок-значок CloudTips
+            if (step === sources.length - 1) {
+              const container = img.parentElement;
+              if (container) {
+                const badge = container.querySelector('[data-donate-qr-center-badge]');
+                if (badge) {
+                  badge.classList.remove('hidden');
+                  badge.classList.add('flex');
+                }
+              }
+            }
+          }
+
+          img.addEventListener('error', handleDonateQrError);
+          if (img.complete && img.naturalWidth === 0) {
+            handleDonateQrError();
           }
         });
       }
@@ -2971,7 +3310,7 @@
 
       /* =====================================================================
          7. 3D-НАКЛОН + 3D-ПЕРЕВОРОТ ОБЛОЖКИ [ ОБЛОЖКА ] / [ QR-КОД ]
-            И 3D-НАКЛОН В МОДАЛЬНОМ ОКНЕ QR-КОДА
+            И 3D-НАКЛОН В МОДАЛЬНОМ ОКНЕ QR-КОДА RUSTORE
          ===================================================================== */
       function bindTiltEffect(el, maxDeg) {
         const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
@@ -3104,7 +3443,9 @@
         const menuOverlay = document.getElementById('menuOverlay');
         const menuOpenBtn = document.getElementById('menuOpenBtn');
         const menuCloseBtn = document.getElementById('menuCloseBtn');
-        const modals = document.querySelectorAll('#gameModal, #qrModal, #manifestoModal, #contactModal, #miscModal');
+        const modals = document.querySelectorAll(
+          '#gameModal, #qrModal, #supportModal, #manifestoModal, #contactModal, #miscModal'
+        );
         const modalFill = document.getElementById('modalProgressFill');
         const modalValue = document.getElementById('modalProgressValue');
         let progressRaf = null;
@@ -3238,7 +3579,7 @@
       }
 
       /* =====================================================================
-         10. КОПИРОВАНИЕ ПОЧТЫ И ССЫЛКИ RUSTORE В БУФЕР ОБМЕНА
+         10. КОПИРОВАНИЕ ПОЧТЫ, ССЫЛКИ RUSTORE И CLOUDTIPS В БУФЕР ОБМЕНА
          ===================================================================== */
       function initClipboard() {
         document.querySelectorAll('[data-copy-email]').forEach((el) => {
@@ -3250,6 +3591,12 @@
         document.querySelectorAll('[data-copy-rustore]').forEach((el) => {
           el.addEventListener('click', () => {
             copyTextReliable(RUSTORE_URL, 'ССЫЛКА RUSTORE СКОПИРОВАНА');
+          });
+        });
+
+        document.querySelectorAll('[data-copy-donate]').forEach((el) => {
+          el.addEventListener('click', () => {
+            copyTextReliable(DONATE_URL, 'ССЫЛКА CLOUDTIPS СКОПИРОВАНА');
           });
         });
       }
